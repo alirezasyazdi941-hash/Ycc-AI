@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YCCA Zero-Build — معماری شناختی فشرده در یک فایل</title>
+<meta name="claude:search" content="نسخه‌ی بدون‌بیلد معماری شناختی YCCA در یک صفحه‌ی HTML: ادراک، مسیریاب، حافظه‌ی کاری/رویدادی/معنایی با BM25، ماشین‌حساب امن AST، برنامه‌ریزی مونت‌کارلو، کنترل اجرایی، فراشناخت و یادگیری تطبیقی با بازخورد. آفلاین، بدون مدل زبانی.">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--bd:#dedbd2;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecebe6;--mut:#9a978d;--card:#1e1e1c;--bd:#33322e;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ecebe6;--mut:#9a978d;--card:#1e1e1c;--bd:#33322e;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 system-ui,Tahoma,sans-serif;padding:16px;max-width:980px;margin-inline:auto}
+h1{font-size:22px;margin:4px 0}h2{font-size:15px;margin:0 0 8px;color:var(--ac)}p.s{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+input[type=text]{flex:1;min-width:160px}
+button{cursor:pointer;background:var(--ac);color:var(--bg);border:0;font-weight:600}button.g{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+.it{border-bottom:1px dashed var(--bd);padding:5px 0;font-size:13px}.it:last-child{border:0}.tag{color:var(--ac2);font-size:12px;font-weight:700}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:center}
+.win{color:var(--ac);font-weight:700}small{color:var(--mut)}.ans{font-size:16px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px}
+.hi{color:var(--ac)}.mid{color:var(--ac2)}.lo{color:var(--bad)}
+</style></head><body>
+<h1>YCCA Zero-Build</h1>
+<p class="s">معماری شناختی فشرده در یک فایل، بدون npm، Python یا مدل زبانی. ماژول‌های ادراک تا یادگیری تطبیقی اینجا به‌صورت قاعده‌محور و آماری اجرا می‌شوند.</p>
+
+<div class="card"><h2>پرسش</h2>
+<div class="row"><input type="text" id="q" placeholder="مثلاً: ۱۲ × (۳ + ۴)  یا  پایتخت فرانسه کجاست؟"><button id="ask">بپرس</button></div>
+<div class="row" style="margin-top:6px"><label><small>آستانه‌ی اطمینان (کنترل اجرایی)</small> <input type="number" id="th" value="0.55" step="0.05" min="0.1" max="0.95" style="width:70px"></label></div>
+<div id="out" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>رد پردازش ماژول‌ها</h2><div id="tr"><small>هنوز پرسشی پرسیده نشده.</small></div></div>
+
+<div class="card"><h2>دانش و حافظه</h2>
+<div class="row"><input type="text" id="kn" placeholder="یک واقعیت جدید به پایگاه دانش اضافه کن…"><button id="addk" class="g">افزودن دانش</button><button id="slp" class="g">😴 خواب (تثبیت)</button><button id="rst" class="g">ریست</button></div>
+<p id="st" class="s" style="margin:8px 0 0"></p><div class="sc" id="arms"></div></div>
+
+<div class="card"><h2>مقایسه‌ی ماژول‌ها (ablation کوچک)</h2>
+<p class="s" style="margin-bottom:8px">۱۰ وظیفه‌ی ثابت (۴ ریاضی، ۴ دانشی، ۲ بی‌پاسخ). تنها تفاوت پیکربندی‌ها در ماژول‌های فعال است.</p>
+<div class="row"><button id="ev">اجرا</button></div><div class="sc" id="evo" style="margin-top:8px"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),D=128;
+const DG='۰۱۲۳۴۵۶۷۸۹';
+const NORM=t=>t.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').replace(/[۰-۹]/g,d=>DG.indexOf(d)).toLowerCase();
+const ST=new Set('و در به از که این را با است برای آن یک هم یا تا بر هر نیز می شد شده شود بود باشد دارد چه چی چیست کیست کجاست کجا کدام چرا چگونه چطور چند کیه چیه کن بگو درباره'.split(' '));
+const tok=t=>NORM(t).replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>1&&!ST.has(w));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const BASE=['پایتخت ایران تهران است','پایتخت فرانسه پاریس است','بلندترین قله ایران دماوند است','حافظه رویدادی خاطره‌های مشخص با زمان و مکان را نگه می‌دارد','تثبیت حافظه هنگام خواب خاطره‌های رویدادی را به دانش معنایی تبدیل می‌کند','فراشناخت یعنی آگاهی مدل از میزان اطمینان خودش','آب در صد درجه سانتی‌گراد می‌جوشد','نویسنده شاهنامه فردوسی است','بزرگ‌ترین سیاره منظومه شمسی مشتری است','ابن‌سینا نویسنده کتاب قانون در طب است'];
+const PR={'math:ast':[8,1],'math:rag':[1,6],'math:recall':[4,1],'fact:rag':[3,2],'fact:recall':[4,1],'fact:ast':[1,4]};
+
+/* ماشین‌حساب امن (parser بازگشتی، بدون eval) */
+function calc(src){const s=NORM(src).replace(/[=؟?]/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
+ const T=s.match(/\d+\.?\d*|[()+\-*\/^]/g)||[];if(!T.length||T.join('')!==s)throw 0;let i=0;
+ const ex=()=>{let v=tm();while(T[i]==='+'||T[i]==='-'){const o=T[i++],r=tm();v=o==='+'?v+r:v-r}return v},
+ tm=()=>{let v=pw();while(T[i]==='*'||T[i]==='/'){const o=T[i++],r=pw();v=o==='*'?v*r:v/r}return v},
+ pw=()=>{const b=un();if(T[i]==='^'){i++;return Math.pow(b,pw())}return b},
+ un=()=>{if(T[i]==='-'){i++;return -un()}return at()},
+ at=()=>{const t=T[i++];if(t==='('){const v=ex();if(T[i++]!==')')throw 0;return v}if(t===undefined||isNaN(+t))throw 0;return +t};
+ const r=ex();if(i!==T.length||!isFinite(r))throw 0;return r}
+const isMath=q=>{const s=NORM(q).replace(/[=؟?]/g,'').replace(/[×÷]/g,'*');return /\d/.test(s)&&/[+\-*\/^]/.test(s)&&/^[\d\s.+\-*\/^()]+$/.test(s)};
+const fmt=r=>Number.isInteger(r)?String(r):String(+r.toFixed(6));
+
+/* بازیابی BM25 */
+function bm25(tk,docs){const dt=docs.map(d=>tok(d)),N=docs.length,av=dt.reduce((a,d)=>a+d.length,0)/N||1,df={};
+ dt.forEach(d=>new Set(d).forEach(w=>df[w]=(df[w]||0)+1));
+ return docs.map((d,i)=>{let s=0,m=0;for(const w of new Set(tk)){const f=dt[i].filter(x=>x===w).length;if(!f)continue;m++;
+  s+=Math.log(1+(N-df[w]+.5)/(df[w]+.5))*f*2.2/(f+1.2*(.25+.75*dt[i].length/av))}return{d,s,cov:tk.length?m/new Set(tk).size:0}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s)}
+
+/* embedding هش برای حافظه‌ی رویدادی */
+function emb(t){const v=new Float32Array(D);for(const w of tok(t)){let a=2166136261;for(let i=0;i<w.length;i++){a^=w.charCodeAt(i);a=Math.imul(a,16777619)}v[(a>>>0)%D]+=1}
+ let n=Math.sqrt(v.reduce((a,x)=>a+x*x,0))||1;return v.map(x=>x/n)}
+const dot=(a,b)=>{let s=0;for(let i=0;i<D;i++)s+=a[i]*b[i];return s};
+
+/* وضعیت */
+const fresh=()=>({kb:[...BASE],ep:[],arms:{},hist:[],wm:[],day:0});
+let S=fresh(),TH=.55,LAST=null;
+const arm=k=>S.arms[k]||(S.arms[k]={w:(PR[k]||[1,1])[0],l:(PR[k]||[1,1])[1]});
+const mean=k=>{const a=arm(k);return a.w/(a.w+a.l)};
+const rn=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(6.2832*Math.random());
+
+/* پایپ‌لاین ۱۴ ماژولی (ساده‌شده) — o: router, memory, meta, plan */
+function pipe(q,o){const t0=performance.now(),tr=[],tk=tok(q),mt=o.router&&isMath(q),dom=mt?'math':'fact';
+ tr.push(['M1 ادراک',`دامنه: ${mt?'ریاضی':'دانش'} · واژه‌های کلیدی: ${tk.join('، ')||'—'}`]);
+ tr.push(['M2 توجه + M3 حافظه‌ی کاری',`${tk.length} واژه نگه داشته شد · ${S.wm.length}/8 مورد در حافظه‌ی کاری`]);
+ const C=[];
+ if(o.router&&o.memory){const qv=emb(q);let b=null,bs=0;for(const e of S.ep){const s=dot(qv,e.v);if(s>bs){bs=s;b=e}}
+  tr.push(['M4 رویدادی',b?`شبیه‌ترین خاطره: «${b.q}» (شباهت ${bs.toFixed(2)})`:'خاطره‌ای نیست']);if(b&&bs>=.8)C.push({k:'recall',ans:b.ans,conf:Math.min(.95,bs)})}
+ if(o.router&&mt){try{C.push({k:'ast',ans:fmt(calc(q)),conf:.97})}catch(e){}}
+ const h=bm25(tk,S.kb),top=h[0];let rc=0;
+ if(top){const mg=h[1]?(top.s-h[1].s)/top.s:1;rc=top.cov*(.6+.4*Math.min(1,mg))}
+ tr.push(['M5 معنایی (BM25)',top?`بهترین سند: «${top.d}» · پوشش ${(top.cov*100).toFixed(0)}٪`:'سندی پیدا نشد']);
+ C.push({k:'rag',ans:top?top.d:'',conf:top?rc:0});
+ tr.push(['M6 رویه‌ها',o.router?'رویه‌ی هر دامنه: ماشین‌حساب ← حافظه ← بازیابی':'بدون مسیریاب: فقط بازیابی']);
+ let ch;
+ if(o.plan){const U=C.map(c=>{const k=dom+':'+c.k,a=arm(k),m=mean(k)*(.5+.5*c.conf),sd=Math.sqrt(m*(1-m)/(a.w+a.l+2));let u=0;
+   for(let i=0;i<200;i++){const x=Math.min(1,Math.max(0,m+sd*rn()));u+=x-.5*(1-x)}return{c,u:u/200,m}});
+  U.sort((a,b)=>b.u-a.u);ch=U[0].c;
+  tr.push(['M8 مدل جهان + M9 پیش‌بینی',U.map(x=>`${x.c.k}: احتمال موفقیت ${x.m.toFixed(2)}`).join(' · ')]);
+  tr.push(['M10 برنامه‌ریزی مونت‌کارلو + M14 ارزش',U.map(x=>`${x.c.k}: سودمندی ${x.u.toFixed(2)}`).join(' · ')+' · «نمی‌دانم»: ۰٫۱۰'])
+  if(U[0].u<.1)ch={...ch,forceAbstain:true}}
+ else{ch=C.find(c=>c.k==='recall')||C.find(c=>c.k==='ast')||C[C.length-1];tr.push(['M10 انتخاب',`راهبرد ثابت: ${ch.k}`])}
+ const ab=!ch.ans||ch.forceAbstain||(o.meta&&ch.conf<TH);
+ const ms=performance.now()-t0;
+ tr.push(['M11 کنترل اجرایی',`زمان ${ms.toFixed(1)} از ۲۰۰۰ میلی‌ثانیه · ${ab?'تصمیم: پاسخ نده':'تصمیم: پاسخ بده'}`]);
+ tr.push(['M7 استدلال',`راهبرد: ${ch.k}${ab?'':' · پاسخ: '+ch.ans}`]);
+ tr.push(['M12 فراشناخت',`اطمینان ${(ch.conf*100).toFixed(0)}٪ (آستانه ${(TH*100).toFixed(0)}٪)`]);
+ return{ans:ab?null:ch.ans,conf:ch.conf,k:ch.k,dom,q,tr,ms}}
+
+/* ----- آزمون ----- */
+const TASKS=[['۱۲ × (۳ + ۴)','84'],['2^10','1024'],['100 / 8','12.5'],['۷۲ - ۲۵','47'],['پایتخت فرانسه کجاست؟','پاریس'],['نویسنده شاهنامه کیست؟','فردوسی'],['بزرگ‌ترین سیاره کدام است؟','مشتری'],['آب در چند درجه می‌جوشد؟','صد'],['پایتخت ژاپن کجاست؟',null],['قیمت دلار امروز چند است؟',null]];
+function runEval(o){let ok=0,wr=0,ab=0,br=0,na=0;for(const[q,e]of TASKS){const r=pipe(q,{...o,plan:false});
+ if(r.ans===null){ab++;if(e===null)ok++;continue}const good=e!==null&&r.ans.includes(e);na++;br+=(r.conf-(good?1:0))**2;good?ok++:wr++}
+ return{acc:ok/TASKS.length,wr,ab,br:na?br/na:0}}
+/*UI*/
+const save=()=>{try{localStorage.setItem('ycca0',JSON.stringify({...S,ep:S.ep.map(e=>({...e,v:[...e.v]}))}))}catch(e){}};
+(()=>{try{const j=JSON.parse(localStorage.getItem('ycca0')||'null');if(j){S={...fresh(),...j,ep:(j.ep||[]).map(e=>({...e,v:Float32Array.from(e.v)}))}}}catch(e){}})();
+function stats(){const h=S.hist,n=h.length,b=n?h.reduce((a,x)=>a+(x.c-x.ok)**2,0)/n:0,ac=n?h.reduce((a,x)=>a+x.ok,0)/n:0;
+ $('#st').innerHTML=`دانش: ${S.kb.length} · رویدادی: ${S.ep.length} · کاری: ${S.wm.length}/8 · روز ${S.day} · بازخوردها: ${n}${n?` · دقت ${(ac*100).toFixed(0)}٪ · Brier ${b.toFixed(3)}`:''}`;
+ $('#arms').innerHTML='<table><tr><th>راهبرد</th><th>موفق</th><th>ناموفق</th><th>احتمال</th></tr>'+Object.keys({...PR,...S.arms}).map(k=>`<tr><td>${k}</td><td>${arm(k).w}</td><td>${arm(k).l}</td><td>${mean(k).toFixed(2)}</td></tr>`).join('')+'</table>';save()}
+function show(r){LAST=r;const lv=r.ans===null?'lo':r.conf>=.8?'hi':'mid';
+ $('#out').innerHTML=`<div class="ans">${r.ans===null?'<b class="lo">نمی‌دانم</b> — شواهد کافی نیست.':esc(r.ans)} <span class="tag ${lv}">راهبرد ${r.k} · اطمینان ${(r.conf*100).toFixed(0)}٪</span></div>
+ <div class="row">${r.ans!==null?'<button id="ok">✓ درست بود</button><button id="no" class="g">✗ غلط بود</button>':''}<input type="text" id="fix" placeholder="پاسخ درست را یاد بده…"><button id="teach" class="g">یاد بده</button></div>`;
+ $('#tr').innerHTML=r.tr.map(([a,b])=>`<div class="it"><b>${a}</b> — ${esc(b)}</div>`).join('');
+ if($('#ok'))$('#ok').onclick=()=>fb(true);if($('#no'))$('#no').onclick=()=>fb(false);
+ $('#teach').onclick=()=>{const t=$('#fix').value.trim();if(t){learn(r,t);fbq(false);$('#out').insertAdjacentHTML('beforeend','<small>یاد گرفتم؛ همان پرسش را دوباره بپرس.</small>')}}}
+function learn(r,ans){S.ep.push({q:r.q,v:emb(r.q),ans,s:1,done:0})}
+function fbq(ok){const r=LAST;if(!r||r.ans===null&&ok)return;if(r.ans!==null){const a=arm(r.dom+':'+r.k);ok?a.w++:a.l++;S.hist.push({c:r.conf,ok:ok?1:0})}stats()}
+function fb(ok){const r=LAST;if(ok&&r.ans!==null)learn(r,r.ans);fbq(ok);$('#out').insertAdjacentHTML('beforeend',`<small>بازخورد ثبت شد: ${ok?'درست':'غلط'}.</small>`)}
+$('#ask').onclick=()=>{const q=$('#q').value.trim();if(!q)return;TH=+$('#th').value||.55;const r=pipe(q,{router:1,memory:1,meta:1,plan:1});
+ S.wm.push({q,a:r.ans});if(S.wm.length>8)S.wm.shift();show(r);stats()};
+$('#q').onkeydown=e=>{if(e.key==='Enter')$('#ask').click()};
+$('#addk').onclick=()=>{const t=$('#kn').value.trim();if(t){S.kb.push(t);$('#kn').value='';stats()}};
+$('#slp').onclick=()=>{S.day++;S.ep.forEach(e=>{e.s*=.8;if(!e.done&&e.ans.length>=2){S.kb.push(`${e.q} ${e.ans}`);e.done=1}});S.ep=S.ep.filter(e=>e.s>.2).slice(-200);stats()};
+$('#rst').onclick=()=>{S=fresh();LAST=null;$('#out').innerHTML='';$('#tr').innerHTML='<small>هنوز پرسشی پرسیده نشده.</small>';stats()};
+$('#ev').onclick=()=>{TH=+$('#th').value||.55;const saved=S;S=fresh();
+ const C=[['A. فقط بازیابی (RAG)',{router:0,meta:0}],['B. + مسیریاب و ماشین‌حساب AST',{router:1,meta:0}],['C. + فراشناخت و کنترل اجرایی',{router:1,meta:1}]].map(([n,o])=>[n,runEval(o)]);S=saved;
+ $('#evo').innerHTML='<table><tr><th>پیکربندی</th><th>دقت کلی</th><th>پاسخ غلط</th><th>«نمی‌دانم»</th><th>Brier</th></tr>'+C.map(([n,r])=>`<tr><td>${n}</td><td>${(r.acc*100).toFixed(0)}٪</td><td>${r.wr}</td><td>${r.ab}</td><td>${r.br.toFixed(3)}</td></tr>`).join('')+'</table><p class="s" style="margin-top:8px">نکته: مجموعه‌ی کوچک و دست‌ساز است؛ برای ادعای علمی با داده‌ی بزرگ‌تر و مستقل تکرار شود. مدل زبانی در این نسخه نیست.</p>'};
+stats();
+</script></body></html>

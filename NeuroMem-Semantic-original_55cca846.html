@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NeuroMem — حافظه و تثبیت</title>
+<meta name="claude:search" content="ماژول حافظه‌ی چندلایه برای عامل هوشمند: حافظه کاری، رویدادی و معنایی با چرخه‌ی خواب برای تثبیت و فراموشی. شامل بنچمارک مقایسه با RAG ساده. مشابه معماری Complementary Learning Systems. کاملاً در مرورگر و آفلاین اجرا می‌شود.">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--bd:#dedbd2;--ac:#0f766e;--ac2:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecebe6;--mut:#9a978d;--card:#1e1e1c;--bd:#33322e;--ac:#2dd4bf;--ac2:#fbbf24}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ecebe6;--mut:#9a978d;--card:#1e1e1c;--bd:#33322e;--ac:#2dd4bf;--ac2:#fbbf24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 system-ui,Tahoma,sans-serif;padding:16px;max-width:980px;margin-inline:auto}
+h1{font-size:22px;margin:4px 0}h2{font-size:15px;margin:0 0 8px;color:var(--ac)}p.s{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+input[type=text]{flex:1;min-width:160px}input[type=number]{width:70px}
+button{cursor:pointer;background:var(--ac);color:var(--bg);border:0;font-weight:600}button.g{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.it{border-bottom:1px dashed var(--bd);padding:5px 0;font-size:13px}.it:last-child{border:0}.tag{color:var(--ac2);font-size:11px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:center}
+.win{color:var(--ac);font-weight:700}small{color:var(--mut)}
+</style></head><body>
+<h1>NeuroMem — حافظه چندلایه و تثبیت</h1>
+<p class="s">حافظه کاری ← رویدادی ← معنایی، با چرخه‌ی «خواب». بدون سرور؛ همه‌چیز محلی است.</p>
+
+<div class="card"><h2>۱. ثبت و بازیابی</h2>
+<div class="row"><input type="text" id="t" placeholder="یک خاطره بنویس…"><input type="number" id="imp" value="5" min="0" max="10" title="اهمیت ۰ تا ۱۰"><button id="enc">ثبت</button></div>
+<div class="row" style="margin-top:8px"><input type="text" id="q" placeholder="پرسش…"><button id="rec">بازیابی</button><button class="g" id="slp">😴 خواب (تثبیت)</button><button class="g" id="demo">نمونه داده</button><button class="g" id="rst">ریست</button></div>
+<div id="out" style="margin-top:8px"></div></div>
+
+<div class="cols">
+<div class="card"><h2>حافظه کاری <small id="n0"></small></h2><div id="wm"></div></div>
+<div class="card"><h2>رویدادی <small id="n1"></small></h2><div id="ep"></div></div>
+<div class="card"><h2>معنایی <small id="n2"></small></h2><div id="sm"></div></div>
+</div>
+
+<div class="card"><h2>موتور embedding</h2><div class="row"><button class="g" id="eh">هش (آفلاین)</button><button id="ee">مدل معنایی e5 (دانلود)</button><label>آستانه‌ی ادغام <input type="number" id="th" value="0.45" step="0.01" min="0.1" max="0.99"></label></div><small id="est"></small></div>
+
+<div class="card"><h2>۲. بنچمارک: NeuroMem در برابر RAG ساده</h2>
+<p class="s" style="margin-bottom:8px">۶ «روز» داده‌ی مصنوعی (۵ موضوع + نویز) با seed ثابت؛ بعد از هر روز یک خواب. نتایج کاملاً قابل‌تکرارند.</p>
+<div class="row"><button id="bm">اجرای بنچمارک</button><small id="bmn"></small></div>
+<div class="sc" id="res" style="margin-top:8px"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);let D=256;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function emb(t){const v=new Float32Array(D),s=t.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ');
+ const h=(x,w)=>{let a=2166136261;for(let i=0;i<x.length;i++){a^=x.charCodeAt(i);a=Math.imul(a,16777619)}v[(a>>>0)%D]+=w};
+ for(const w of s.split(/\s+/).filter(w=>w.length>1)){h(w,1);const p=' '+w+' ';for(let i=0;i<p.length-2;i++)h(p.slice(i,i+3),.5)}
+ let n=0;for(const x of v)n+=x*x;n=Math.sqrt(n)||1;for(let i=0;i<D;i++)v[i]/=n;return v}
+const dot=(a,b)=>{let s=0;for(let i=0;i<D;i++)s+=a[i]*b[i];return s};
+const kws=ts=>{const f={};ts.join(' ').split(/\s+/).filter(w=>w.length>2).forEach(w=>f[w]=(f[w]||0)+1);return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])};
+
+class Mem{
+ constructor(){this.ep=[];this.sem=[];this.wm=[];this.day=0;this.id=0}
+ async enc(text,imp=.5,tp=-1){const v=await EMB(text);const e={id:++this.id,text,v,imp,s:1,day:this.day,tp};this.ep.push(e);this.wm.push(e);if(this.wm.length>7)this.wm.shift();return e}
+ async recall(q,k=3){const qv=await EMB(q),c=[...this.ep.map(e=>({e,t:'ep'})),...this.sem.map(e=>({e,t:'sem'}))];
+  c.forEach(x=>x.sc=.65*dot(qv,x.e.v)+.2*Math.min(1,x.e.s)+.15*x.e.imp);
+  c.sort((a,b)=>b.sc-a.sc);const r=c.slice(0,k);r.forEach(x=>x.e.s=Math.min(1.5,x.e.s+.1));return r}
+ sleep(){this.day++;this.ep.forEach(e=>e.s*=.7);this.sem.forEach(m=>m.s*=.95);
+  const th=TH,keep=[],todo=[...this.ep].sort((a,b)=>b.imp*b.s-a.imp*a.s),used=new Set();
+  for(const e of todo){if(used.has(e.id))continue;
+   let m=this.sem.find(m=>dot(m.v,e.v)>th);
+   if(m){m.n++;m.v=norm(m.v.map((x,i)=>x*m.n+e.v[i]));m.s=Math.min(1.5,m.s+.2);m.kw=kws([m.kw.join(' '),e.text]);used.add(e.id);if(e.imp>=.8)keep.push(e);continue}
+   const cl=todo.filter(o=>!used.has(o.id)&&dot(o.v,e.v)>th);
+   if(cl.length>=2){const n=cl.length;let v=new Float32Array(D);cl.forEach(o=>o.v.forEach((x,i)=>v[i]+=x));
+    this.sem.push({id:++this.id,v:norm(v),n,s:1.2,imp:Math.max(...cl.map(o=>o.imp)),text:e.text,kw:kws(cl.map(o=>o.text)),tp:e.tp});
+    cl.forEach(o=>{used.add(o.id);if(o.imp>=.8)keep.push(o)})}
+   else keep.push(e)}
+  this.ep=keep.filter(e=>!(e.s<.3&&e.imp<.5));this.wm=this.wm.filter(w=>this.ep.includes(w))}
+ size(){return this.ep.length+this.sem.length}
+}
+function norm(a){const v=Float32Array.from(a);let n=0;for(const x of v)n+=x*x;n=Math.sqrt(n)||1;return v.map(x=>x/n)}
+class Base{constructor(){this.ep=[];this.id=0}async enc(text,imp,tp=-1){const v=await EMB(text);this.ep.push({id:++this.id,text,v,imp,tp})}
+ async recall(q,k=3){const qv=await EMB(q);return this.ep.map(e=>({e,sc:dot(qv,e.v)})).sort((a,b)=>b.sc-a.sc).slice(0,k)}
+ sleep(){}size(){return this.ep.length}}
+
+/* UI */
+let M=new Mem();
+let ENG='hash';const KEY=()=>'neuromem_'+ENG;
+function save(){try{localStorage.setItem(KEY(),JSON.stringify({ep:M.ep.map(x=>({...x,v:[...x.v]})),sem:M.sem.map(x=>({...x,v:[...x.v]})),day:M.day,id:M.id}))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY())||'null');if(!j)return;M.day=j.day;M.id=j.id;M.ep=j.ep.map(x=>({...x,v:Float32Array.from(x.v)}));M.sem=j.sem.map(x=>({...x,v:Float32Array.from(x.v)}));M.wm=M.ep.slice(-7)}catch(e){}}
+const li=(e,x='')=>`<div class="it">${esc(e.text)} <span class="tag">${x}قدرت ${e.s.toFixed(2)} · اهمیت ${e.imp.toFixed(1)}</span></div>`;
+function draw(){$('#wm').innerHTML=M.wm.map(e=>li(e)).join('')||'<small>خالی</small>';
+ $('#ep').innerHTML=M.ep.map(e=>li(e)).join('')||'<small>خالی</small>';
+ $('#sm').innerHTML=M.sem.map(m=>`<div class="it"><b>${esc(m.kw.join('، '))}</b> — ${esc(m.text)} <span class="tag">از ${m.n} خاطره · قدرت ${m.s.toFixed(2)}</span></div>`).join('')||'<small>هنوز تثبیتی نشده — «خواب» بزن</small>';
+ $('#n0').textContent=`(${M.wm.length}/7)`;$('#n1').textContent=`(${M.ep.length})`;$('#n2').textContent=`(${M.sem.length}) · روز ${M.day}`;save()}
+$('#enc').onclick=async()=>{const t=$('#t').value.trim();if(!t)return;await M.enc(t,Math.min(10,Math.max(0,+$('#imp').value))/10);$('#t').value='';draw()};
+$('#rec').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;const r=await M.recall(q);
+ $('#out').innerHTML=r.map(x=>`<div class="it"><span class="tag">${x.t==='sem'?'معنایی':'رویدادی'} · ${x.sc.toFixed(2)}</span> ${esc(x.e.text)}</div>`).join('');draw()};
+$('#slp').onclick=()=>{M.sleep();draw()};
+$('#rst').onclick=()=>{M=new Mem();$('#out').innerHTML='';draw()};
+$('#demo').onclick=async()=>{for(const t of ['امروز قهوه اسپرسو در کافه خوردم','لاته و قهوه صبح در کافه عالی بود','قهوه دمنوش و اسپرسو برای کار شبانه','پایتون تابع دیباگ کردم','کد پایتون و کتابخانه جدید نصب کردم'])await M.enc(t,.5);await M.enc('کد پلمپ گاوصندوق ۷۳۸۱ است',.9);await M.enc('کد تخفیف ۵۵۵ بود',.2);draw();$('#q').value='قهوه چی دوست دارم؟'};
+
+/* Benchmark */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const T=[['قهوه','اسپرسو','کافه','دمنوش','لاته'],['فوتبال','گل','استادیوم','پنالتی','لیگ'],['پایتون','کد','تابع','دیباگ','کتابخانه'],['سفر','هتل','بلیط','شمال','ساحل'],['موسیقی','گیتار','کنسرت','آهنگ','ملودی']];
+async function bench(S){const R=rng(42),w=()=>{let s='';for(let i=0;i<5;i++)s+=String.fromCharCode(97+R()*26|0);return s},pk=a=>a[R()*a.length|0];
+ const m=new S();
+ for(let d=0;d<6;d++){
+  if(d===0){await m.enc('کد پلمپ گاوصندوق ۷۳۸۱ است',.9,99);await m.enc('کد تخفیف ۵۵۵ بود',.2,98)}
+  for(let i=0;i<10;i++){const k=i%5;await m.enc(`${T[k][0]} ${pk(T[k])} ${pk(T[k])} ${w()}`,.5,k)}
+  for(let i=0;i<14;i++)await m.enc(`${w()} ${w()} ${w()} ${w()} ${w()}`,.2,-1);
+  m.sleep()}
+ let hit=0,nz=0,n=0;const t0=performance.now();
+ for(let k=0;k<5;k++)for(let j=0;j<4;j++){const r=await m.recall(`${pk(T[k])} ${pk(T[k])}`,3);n++;if(r.some(x=>x.e.tp===k))hit++;nz+=r.filter(x=>x.e.tp===-1).length/3}
+ const ms=(performance.now()-t0)/n;
+ 
+ const imp=await m.recall('کد گاوصندوق',3).some(x=>x.e.text.includes('۷۳۸۱'));
+ const triv=!await m.recall('کد تخفیف',3).some(x=>x.e.text.includes('۵۵۵'));
+ return{size:m.size(),hit:hit/n,noise:nz/n,imp,triv,ms}}
+$('#bm').onclick=()=>{$('#bmn').textContent='در حال اجرا…';setTimeout(async()=>{
+ const a=await bench(Base),b=await bench(Mem),p=x=>(x*100).toFixed(0)+'٪',y=x=>x?'✓':'✗';
+ const best=(x,z,lo)=>lo?(x<z?'win':''):(x>z?'win':'');
+ $('#res').innerHTML=`<table><tr><th>معیار</th><th>RAG ساده</th><th>NeuroMem</th></tr>
+ <tr><td>اندازه‌ی حافظه (کمتر بهتر)</td><td>${a.size}</td><td class="${best(b.size,a.size,1)}">${b.size}</td></tr>
+ <tr><td>درستی موضوع در ۳ نتیجه‌ی اول</td><td>${p(a.hit)}</td><td class="${best(b.hit,a.hit)}">${p(b.hit)}</td></tr>
+ <tr><td>نویز در نتایج (کمتر بهتر)</td><td>${p(a.noise)}</td><td class="${best(b.noise,a.noise,1)}">${p(b.noise)}</td></tr>
+ <tr><td>حفظ خاطره‌ی مهم</td><td>${y(a.imp)}</td><td>${y(b.imp)}</td></tr>
+ <tr><td>فراموشی جزئیات بی‌اهمیت</td><td>${y(a.triv)}</td><td>${y(b.triv)}</td></tr>
+ <tr><td>زمان بازیابی (ms)</td><td>${a.ms.toFixed(2)}</td><td>${b.ms.toFixed(2)}</td></tr></table>
+ <p class="s" style="margin-top:8px">نکته: این بنچمارک مصنوعی است؛ برای ادعای علمی باید با داده‌ی واقعی و embedding معنایی (نه هش کاراکتری) تکرارش کنی.</p>`;$('#bmn').textContent=''},30)};
+let EMB=async t=>emb(t),TH=.45,pipe=null;
+const st=m=>$('#est').textContent=m;
+async function setEng(e){
+ if(e==='hash'){ENG='hash';D=256;TH=.45;EMB=async t=>emb(t)}
+ else{try{st('در حال بارگذاری مدل (حدود ۱۲۰ مگابایت، فقط بار اول)…');
+  if(!pipe){const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0/+esm');pipe=await pipeline('feature-extraction','Xenova/multilingual-e5-small')}
+  ENG='e5';D=384;TH=.86;EMB=async t=>Float32Array.from((await pipe('query: '+t,{pooling:'mean',normalize:true})).data)}
+  catch(err){st('بارگذاری ناموفق: '+err.message+' — اگر فیلتر است با VPN امتحان کن.');return}}
+ $('#th').value=TH;M=new Mem();load();draw();st('موتور فعال: '+(ENG==='hash'?'هش (آفلاین)':'multilingual-e5-small'))}
+$('#eh').onclick=()=>setEng('hash');$('#ee').onclick=()=>setEng('e5');$('#th').onchange=e=>{TH=+e.target.value};
+st('موتور فعال: هش (آفلاین)');
+load();draw();
+</script></body></html>

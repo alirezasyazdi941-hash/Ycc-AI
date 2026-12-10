@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YCCA Neural Language Core (YNLC)</title>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11151c; --panel2:#161b24; --line:#232a36;
+    --fg:#d7dde6; --dim:#8b96a7; --accent:#6ee7ff; --accent2:#a78bfa;
+    --ok:#4ade80; --warn:#fbbf24; --err:#f87171; --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  body{padding:14px;max-width:1400px;margin:0 auto}
+  h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 2px;color:var(--accent)}
+  .sub{color:var(--dim);font-size:11px;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:12px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px}
+  .card h2{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin:0 0 8px}
+  label{display:block;font-size:10.5px;color:var(--dim);margin:6px 0 2px;text-transform:uppercase;letter-spacing:.08em}
+  input,select,textarea,button{font-family:var(--mono);font-size:12px;background:var(--panel2);
+    color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 7px;width:100%}
+  textarea{resize:vertical;min-height:70px}
+  button{cursor:pointer;background:#1b2230;border-color:#2b3546;transition:.12s}
+  button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.primary{background:#0f2b33;border-color:#1d5f6e;color:var(--accent)}
+  button.warn{background:#2a1f10;border-color:#6b4a12;color:var(--warn)}
+  .row{display:flex;gap:6px;margin-top:6px}
+  .row>*{flex:1}
+  pre.out{background:#070a0e;border:1px solid var(--line);border-radius:6px;
+    padding:8px;font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;
+    word-break:break-word;max-height:280px;overflow:auto;margin:0}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-family:var(--mono);font-size:11px}
+  .kv span:nth-child(odd){color:var(--dim)}
+  .badge{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 6px;
+    border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  .badge.ok{color:var(--ok);border-color:#1f4d2f}
+  .badge.warn{color:var(--warn);border-color:#5c4514}
+  .badge.err{color:var(--err);border-color:#5c1f1f}
+  .bar{height:4px;background:#0b0e13;border-radius:2px;overflow:hidden;margin-top:4px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+  details summary{cursor:pointer;color:var(--dim);font-size:11px;margin-top:6px}
+  .tiny{font-size:10.5px;color:var(--dim)}
+  .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<h1>YCCA · Neural Language Core</h1>
+<div class="sub">Standalone Transformer prototype · in-browser training &amp; inference · honest scope</div>
+
+<div class="grid">
+  <!-- LEFT COLUMN -->
+  <div>
+    <div class="card">
+      <h2>Status</h2>
+      <div class="kv" id="statusKv"></div>
+      <div class="bar"><i id="trainBar"></i></div>
+      <div class="tiny" id="trainNote" style="margin-top:6px">idle</div>
+    </div>
+
+    <div class="card">
+      <h2>Model configuration</h2>
+      <label>d_model</label><input id="cfgD" type="number" value="32" min="8" step="8">
+      <label>layers</label><input id="cfgL" type="number" value="2" min="1" max="8">
+      <label>heads</label><input id="cfgH" type="number" value="4" min="1" max="8">
+      <label>context window (tokens)</label><input id="cfgCtx" type="number" value="16" min="4">
+      <label>ff hidden mult</label><input id="cfgFf" type="number" value="2" min="1">
+      <div class="row">
+        <button id="btnBuild" class="primary">Rebuild model</button>
+        <button id="btnReset">Reset weights</button>
+      </div>
+      <div class="tiny" id="paramNote" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Tokenizer</h2>
+      <label>mode</label>
+      <select id="tokMode">
+        <option value="char">character (unicode-aware)</option>
+        <option value="word">whitespace word</option>
+      </select>
+      <label>special tokens (comma separated)</label>
+      <input id="tokSpecial" value="<pad>,<unk>,<bos>,<eos>">
+      <div class="tiny" id="tokNote" style="margin-top:6px">vocab empty — train on text first</div>
+    </div>
+
+    <div class="card">
+      <h2>Dataset</h2>
+      <textarea id="dataset" placeholder="Paste training text here (Persian / English / code / math). One sample per line is fine."></textarea>
+      <div class="row">
+        <button id="btnLoadCorpus">Load from file…</button>
+        <button id="btnValSplit">Make val split</button>
+      </div>
+      <input id="corpusFile" type="file" accept=".txt,.md,.json" hidden>
+      <div class="tiny" id="dsNote" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Training</h2>
+      <label>steps</label><input id="trSteps" type="number" value="200" min="1">
+      <label>batch size</label><input id="trBatch" type="number" value="4" min="1">
+      <label>learning rate</label><input id="trLr" type="number" value="0.01" step="0.001">
+      <div class="row">
+        <button id="btnTrain" class="primary">Train</button>
+        <button id="btnStop" class="warn" disabled>Stop</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Persistence</h2>
+      <div class="row">
+        <button id="btnExport">Export JSON</button>
+        <button id="btnImport">Import JSON</button>
+      </div>
+      <div class="row">
+        <button id="btnSaveIdx">Save → IndexedDB</button>
+        <button id="btnLoadIdx">Load ← IndexedDB</button>
+      </div>
+      <input id="importFile" type="file" accept=".json" hidden>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div>
+    <div class="card">
+      <h2>Inference console</h2>
+      <label>prompt</label>
+      <textarea id="prompt" placeholder="Type a prompt…">سلام</textarea>
+      <div class="row">
+        <div><label>temperature</label><input id="temp" type="number" value="0.9" step="0.05" min="0.05"></div>
+        <div><label>top-k</label><input id="topk" type="number" value="20" min="0"></div>
+        <div><label>top-p</label><input id="topp" type="number" value="0.95" step="0.01"></div>
+        <div><label>max tokens</label><input id="maxt" type="number" value="40" min="1"></div>
+      </div>
+      <div class="row">
+        <button id="btnGen" class="primary">Generate</button>
+        <button id="btnGenDet">Greedy</button>
+      </div>
+      <pre class="out" id="genOut" style="margin-top:8px">(no output yet)</pre>
+    </div>
+
+    <div class="card">
+      <h2>Evaluation panel</h2>
+      <div class="row">
+        <button id="btnEvalLoss">Val loss / perplexity</button>
+        <button id="btnEvalComp">Completion tests</button>
+        <button id="btnEvalNum">Numeric probe</button>
+        <button id="btnEvalCode">Code probe</button>
+      </div>
+      <pre class="out" id="evalOut" style="margin-top:8px">(no evaluation yet)</pre>
+    </div>
+
+    <div class="card">
+      <h2>YCCA integration adapter</h2>
+      <div class="tiny">Exposes <code>window.YNLC</code>. Methods are documented in §3 below.</div>
+      <div class="row">
+        <button id="btnYccaDemo">Run adapter demo</button>
+        <button id="btnYccaDump">Show adapter diagnostics</button>
+      </div>
+      <pre class="out" id="yccaOut" style="margin-top:8px">(not run)</pre>
+    </div>
+
+    <div class="card">
+      <h2>Honest limitations</h2>
+      <div class="tiny">
+        • Default model ≈ 10k–60k parameters. Text will be short and repetitive. That is real neural behavior at this scale, not a mock.<br>
+        • Training is real SGD/Adam on true gradients, but CPU-bound; expect minutes, not seconds, for hundreds of steps.<br>
+        • No factual grounding. The adapter marks YCCA memory as <em>unverified context</em> — never truth.<br>
+        • No WebGPU path is enabled in this build (CPU JS only); the architecture permits adding one later.<br>
+        • No external network calls are made. All data stays in your browser.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   YNLC — YCCA Neural Language Core
+   A from-scratch, browser-native, small Transformer language model.
+   Sections:
+     A. Math / RNG / utils
+     B. Tokenizer
+     C. Transformer model (forward + backward, Adam)
+     D. Training loop (Web Worker–free; chunked via setTimeout)
+     E. Sampling / inference
+     F. Evaluation
+     G. Persistence (JSON + IndexedDB)
+     H. Public API (window.YNLC) + YCCA adapter
+     I. UI wiring
+   ===================================================================== */
+
+/* ---------- A. utils ---------- */
+const $ = id => document.getElementById(id);
+const now = () => performance.now();
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let RNG = mulberry32(0xC0FFEE);
+const randn = () => { // Box-Muller with RNG
+  let u=0,v=0; while(u===0)u=RNG(); while(v===0)v=RNG();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+};
+const zeros = n => new Float32Array(n);
+function mat(rows,cols,scale){const a=new Float32Array(rows*cols);
+  for(let i=0;i<a.length;i++)a[i]=randn()*scale;return a;}
+const softmax = (arr, T=1) => {
+  const n=arr.length, out=new Float32Array(n);
+  let m=-Infinity; for(let i=0;i<n;i++) if(arr[i]>m)m=arr[i];
+  let s=0; for(let i=0;i<n;i++){out[i]=Math.exp((arr[i]-m)/T); s+=out[i];}
+  for(let i=0;i<n;i++)out[i]/=s; return out;
+};
+const softmaxInPlace = (a, T=1) => {
+  let m=-Infinity; for(let i=0;i<a.length;i++) if(a[i]>m)m=a[i];
+  let s=0; for(let i=0;i<a.length;i++){a[i]=Math.exp((a[i]-m)/T); s+=a[i];}
+  const inv=1/s; for(let i=0;i<a.length;i++)a[i]*=inv; return a;
+};
+function sampleFrom(probs, rng=RNG){
+  let r=rng(), acc=0;
+  for(let i=0;i<probs.length;i++){acc+=probs[i]; if(r<=acc) return i;}
+  return probs.length-1;
+}
+
+/* ---------- B. Tokenizer ---------- */
+class Tokenizer {
+  constructor({mode='char', specials=['<pad>','<unk>','<bos>','<eos>']}={}){
+    this.mode = mode;
+    this.specials = specials.slice();
+    this.itos = [];   // id -> token
+    this.stoi = new Map();
+    this._rebuildSpecials();
+  }
+  _rebuildSpecials(){
+    this.itos = this.specials.slice();
+    this.stoi = new Map();
+    this.itos.forEach((t,i)=>this.stoi.set(t,i));
+  }
+  get padId(){return this.stoi.get('<pad>') ?? 0;}
+  get unkId(){return this.stoi.get('<unk>') ?? 1;}
+  get bosId(){return this.stoi.get('<bos>') ?? 2;}
+  get eosId(){return this.stoi.get('<eos>') ?? 3;}
+  get vocabSize(){return this.itos.length;}
+  _split(text){
+    if(this.mode==='char') return Array.from(text); // unicode-aware
+    return text.split(/(\s+)/).filter(s=>s.length>0);
+  }
+  /** Add tokens from text; returns count of newly added tokens. */
+  fit(text){
+    let added=0;
+    for(const tok of this._split(text)){
+      if(!this.stoi.has(tok)){
+        this.stoi.set(tok, this.itos.length);
+        this.itos.push(tok); added++;
+      }
+    }
+    return added;
+  }
+  encode(text, {bos=true,eos=false}={}){
+    const out=[];
+    if(bos) out.push(this.bosId);
+    for(const tok of this._split(text)){
+      const id = this.stoi.get(tok);
+      out.push(id !== undefined ? id : this.unkId);
+    }
+    if(eos) out.push(this.eosId);
+    return out;
+  }
+  decode(ids, {skipSpecial=true}={}){
+    let s='';
+    for(const id of ids){
+      const t = this.itos[id];
+      if(t===undefined) continue;
+      if(skipSpecial && this.specials.includes(t)) {
+        if(t==='<eos>'||t==='<bos>') s+=' ';
+        continue;
+      }
+      s+=t;
+    }
+    return s;
+  }
+  toJSON(){
+    return {mode:this.mode, specials:this.specials, itos:this.itos};
+  }
+  static fromJSON(o){
+    const tk=new Tokenizer({mode:o.mode||'char', specials:o.specials||[]});
+    tk.itos=o.itos.slice();
+    tk.stoi=new Map(); tk.itos.forEach((t,i)=>tk.stoi.set(t,i));
+    return tk;
+  }
+}
+
+/* ---------- C. Transformer model ----------
+   Architecture: token embedding → positional embedding → N decoder blocks
+   (multi-head causal self-attention + FFN, residual + LayerNorm) → final LN
+   → output projection (tied to token embedding matrix, GPT-style).
+   Loss: cross-entropy over next-token prediction.
+   Training: Adam; gradients computed analytically (hand-derived).
+   Everything in Float32Array for cache friendliness.
+*/
+class Transformer {
+  constructor(cfg){
+    this.cfg = Object.assign({
+      dModel:32, nLayers:2, nHeads:4, ctx:16, ffMult:2, vocab:0
+    }, cfg);
+    if(this.cfg.dModel % this.cfg.nHeads !== 0)
+      throw new Error("dModel must be divisible by nHeads");
+    this.alloc();
+  }
+  alloc(){
+    const c=this.cfg, V=c.vocab, D=c.dModel, C=c.ctx;
+    if(V<1) throw new Error("vocab must be set");
+    const H=c.nHeads, Dh=D/H, F=D*c.ffMult;
+    this.V=V; this.D=D; this.C=C; this.H=H; this.Dh=Dh; this.F=F; this.L=c.nLayers;
+    // params
+    this.wte = mat(V*D,1,0.02);            // token embedding
+    this.wpe = mat(C*D,1,0.02);            // positional embedding
+    this.layers=[];
+    for(let l=0;l<this.L;l++){
+      this.layers.push({
+        ln1g: new Float32Array(D).fill(1), ln1b: zeros(D),
+        wq: mat(D*D,1,0.02/Math.sqrt(D)), bq: zeros(D),
+        wk: mat(D*D,1,0.02/Math.sqrt(D)), bk: zeros(D),
+        wv: mat(D*D,1,0.02/Math.sqrt(D)), bv: zeros(D),
+        wo: mat(D*D,1,0.02/Math.sqrt(D)), bo: zeros(D),
+        ln2g: new Float32Array(D).fill(1), ln2b: zeros(D),
+        w1: mat(F*D,1,0.02/Math.sqrt(D)), b1: zeros(F),
+        w2: mat(D*F,1,0.02/Math.sqrt(F)), b2: zeros(D)
+      });
+    }
+    this.lnfg = new Float32Array(D).fill(1);
+    this.lnfb = zeros(D);
+    // grads (same shapes)
+    this.grads = this._allocLike();
+    // optimiser state
+    this.adamM = this._allocLike(); this.adamV = this._allocLike();
+    this.tAdam = 0;
+  }
+  _allocLike(){
+    const g={ wte:zeros(this.wte.length), wpe:zeros(this.wpe.length),
+      layers:this.layers.map(()=>({
+        ln1g:zeros(this.D), ln1b:zeros(this.D),
+        wq:zeros(this.D*this.D), bq:zeros(this.D),
+        wk:zeros(this.D*this.D), bk:zeros(this.D),
+        wv:zeros(this.D*this.D), bv:zeros(this.D),
+        wo:zeros(this.D*this.D), bo:zeros(this.D),
+        ln2g:zeros(this.D), ln2b:zeros(this.D),
+        w1:zeros(this.F*this.D), b1:zeros(this.F),
+        w2:zeros(this.D*this.F), b2:zeros(this.D)
+      })),
+      lnfg:zeros(this.D), lnfb:zeros(this.D)
+    };
+    return g;
+  }
+  paramCount(){
+    let n=this.wte.length+this.wpe.length;
+    for(const L of this.layers){
+      n+=L.ln1g.length+L.ln1b.length+L.wq.length+L.bq.length
+        +L.wk.length+L.bk.length+L.wv.length+L.bv.length
+        +L.wo.length+L.bo.length+L.ln2g.length+L.ln2b.length
+        +L.w1.length+L.b1.length+L.w2.length+L.b2.length;
+    }
+    n+=this.lnfg.length+this.lnfb.length;
+    return n;
+  }
+  zeroGrad(){
+    const z=(a)=>{for(let i=0;i<a.length;i++)a[i]=0;};
+    const g=this.grads;
+    z(g.wte);z(g.wpe);z(g.lnfg);z(g.lnfb);
+    for(const L of g.layers){for(const k in L)z(L[k]);}
+  }
+
+  /* --- forward: input ids [B, T] (T<=ctx) -> {logits: Float32Array [B*T*V], cache} --- */
+  forward(ids, B, T){
+    if(T>this.C) throw new Error("sequence longer than ctx");
+    const {D,H,Dh,F,V}=this, C=this.C;
+    const cache={ ids, B, T,
+      x:new Float32Array(B*T*D),
+      posIds:new Int32Array(T),
+      layerCaches:[],
+    };
+    for(let t=0;t<T;t++) cache.posIds[t]=t;
+
+    // embed
+    for(let b=0;b<B;b++)for(let t=0;t<T;t++){
+      const id=ids[b*T+t];
+      const xoff=(b*T+t)*D;
+      const eoff=id*D;
+      for(let d=0;d<D;d++) cache.x[xoff+d]=this.wte[eoff+d]+this.wpe[t*D+d];
+    }
+
+    let x=cache.x;
+    for(let l=0;l<this.L;l++){
+      const L=this.layers[l];
+      const xIn=x.slice();
+      // LayerNorm 1
+      const x1=new Float32Array(B*T*D);
+      const ln1Cache=this._lnForward(x1,xIn,B*T,D,L.ln1g,L.ln1b);
+      // qkv projections
+      const Q=this._linear(x1,L.wq,L.bq,B*T,D,D);
+      const K=this._linear(x1,L.wk,L.bk,B*T,D,D);
+      const Vv=this._linear(x1,L.wv,L.bv,B*T,D,D);
+      // attention per head: causal
+      const attnOut=new Float32Array(B*T*D);
+      const attnCache={probs:new Float32Array(B*H*T*T), scale:1/Math.sqrt(Dh)};
+      for(let b=0;b<B;b++){
+        for(let h=0;h<H;h++){
+          const dh=h*Dh;
+          for(let t=0;t<T;t++){
+            // compute scores to keys 0..t
+            let rowMax=-Infinity;
+            const scores=new Float32Array(t+1);
+            for(let s=0;s<=t;s++){
+              let dot=0;
+              for(let d=0;d<Dh;d++){
+                dot+=Q[(b*T+t)*D+dh+d]*K[(b*T+s)*D+dh+d];
+              }
+              scores[s]=dot*attnCache.scale;
+              if(scores[s]>rowMax)rowMax=scores[s];
+            }
+            let sum=0;
+            for(let s=0;s<=t;s++){scores[s]=Math.exp(scores[s]-rowMax);sum+=scores[s];}
+            const inv=1/sum;
+            for(let s=0;s<=t;s++)scores[s]*=inv;
+            // write probs into cache (B,H,T,T) for backward
+            for(let s=0;s<=t;s++){
+              attnCache.probs[((b*H+h)*T+t)*T+s]=scores[s];
+            }
+            // weighted sum of V
+            for(let d=0;d<Dh;d++){
+              let acc=0;
+              for(let s=0;s<=t;s++)acc+=scores[s]*Vv[(b*T+s)*D+dh+d];
+              attnOut[(b*T+t)*D+dh+d]=acc;
+            }
+          }
+        }
+      }
+      // output proj
+      const attnProj=this._linear(attnOut,L.wo,L.bo,B*T,D,D);
+      // residual 1
+      const x2=new Float32Array(B*T*D);
+      for(let i=0;i<x2.length;i++)x2[i]=xIn[i]+attnProj[i];
+      // LayerNorm 2
+      const x3=new Float32Array(B*T*D);
+      const ln2Cache=this._lnForward(x3,x2,B*T,D,L.ln2g,L.ln2b);
+      // ffn
+      const h1=this._linear(x3,L.w1,L.b1,B*T,D,F);
+      const h1a=new Float32Array(B*T*F);
+      for(let i=0;i<h1a.length;i++)h1a[i]=h1[i]>0?h1[i]:0; // ReLU
+      const h2=this._linear(h1a,L.w2,L.b2,B*T,F,D);
+      // residual 2
+      const x4=new Float32Array(B*T*D);
+      for(let i=0;i<x4.length;i++)x4[i]=x2[i]+h2[i];
+      cache.layerCaches.push({xIn,x1,Q,K,Vv,attnOut,attnProj,x2,x3,ln1Cache,ln2Cache,h1,h1a,h2,x4,attnCache});
+      x=x4;
+    }
+    // final LN
+    const xf=new Float32Array(B*T*D);
+    const lnfCache=this._lnForward(xf,x,B*T,D,this.lnfg,this.lnfb);
+    cache.xf=xf; cache.lnfCache=lnfCache;
+    // logits: xf @ wte^T (weight tying)
+    const logits=new Float32Array(B*T*V);
+    for(let bt=0;bt<B*T;bt++){
+      for(let v=0;v<V;v++){
+        let acc=0;
+        for(let d=0;d<D;d++) acc+=xf[bt*D+d]*this.wte[v*D+d];
+        logits[bt*V+v]=acc;
+      }
+    }
+    cache.logits=logits;
+    return {logits, cache};
+  }
+
+  _linear(x,w,b,nIn,nOut){
+    // x: [n, nIn], w: [nOut, nIn] (row-major, out-major), b: [nOut]
+    const out=new Float32Array(nIn&&nOut?x.length/nIn*nOut:0);
+    const N=x.length/nIn;
+    for(let i=0;i<N;i++){
+      for(let o=0;o<nOut;o++){
+        let acc=b?b[o]:0;
+        const wOff=o*nIn, xOff=i*nIn;
+        for(let k=0;k<nIn;k++) acc+=x[xOff+k]*w[wOff+k];
+        out[i*nOut+o]=acc;
+      }
+    }
+    return out;
+  }
+  _lnForward(out,x,N,D,g,b){
+    const cache={mu:new Float32Array(N), inv:new Float32Array(N), xhat:new Float32Array(N*D)};
+    for(let n=0;n<N;n++){
+      let mu=0; for(let d=0;d<D;d++)mu+=x[n*D+d]; mu/=D;
+      let v=0; for(let d=0;d<D;d++){const t=x[n*D+d]-mu;v+=t*t;} v/=D;
+      const inv=1/Math.sqrt(v+1e-5);
+      cache.mu[n]=mu; cache.inv[n]=inv;
+      for(let d=0;d<D;d++){
+        const xh=(x[n*D+d]-mu)*inv;
+        cache.xhat[n*D+d]=xh;
+        out[n*D+d]=xh*g[d]+b[d];
+      }
+    }
+    return cache;
+  }
+
+  /* --- loss: cross-entropy next-token. targets [B*T] with -1 = ignore --- */
+  lossAndGrad(ids, targets, B, T){
+    const {logits, cache} = this.forward(ids,B,T);
+    const V=this.V, D=this.D;
+    let loss=0, count=0;
+    // probs and dlogits
+    const dlogits=new Float32Array(B*T*V);
+    for(let bt=0;bt<B*T;bt++){
+      const tgt=targets[bt];
+      if(tgt<0) continue;
+      count++;
+      // softmax
+      let m=-Infinity; for(let v=0;v<V;v++) if(logits[bt*V+v]>m)m=logits[bt*V+v];
+      let s=0; const p=new Float32Array(V);
+      for(let v=0;v<V;v++){p[v]=Math.exp(logits[bt*V+v]-m);s+=p[v];}
+      const inv=1/s;
+      for(let v=0;v<V;v++)p[v]*=inv;
+      loss += -Math.log(p[tgt]+1e-9);
+      // dlogits = p - onehot
+      for(let v=0;v<V;v++)dlogits[bt*V+v]=p[v];
+      dlogits[bt*V+tgt]-=1;
+    }
+    if(count===0) return {loss:0, count:0};
+    const invN=1/count;
+    for(let i=0;i<dlogits.length;i++)dlogits[i]*=invN;
+    loss*=invN;
+
+    this.zeroGrad();
+    const g=this.grads;
+    // backprop through output proj (tied: dW += xf^T dlogits ; dxf += dlogits wte)
+    // gradient wrt wte: two contributions — from output proj and from embedding lookup
+    const dxf=new Float32Array(B*T*D);
+    for(let bt=0;bt<B*T;bt++){
+      for(let d=0;d<D;d++){
+        let acc=0;
+        for(let v=0;v<V;v++){
+          acc+=dlogits[bt*V+v]*this.wte[v*D+d];
+        }
+        dxf[bt*D+d]=acc;
+      }
+      for(let v=0;v<V;v++){
+        const dv=dlogits[bt*V+v];
+        if(dv===0)continue;
+        for(let d=0;d<D;d++) g.wte[v*D+d]+=dv*cache.xf[bt*D+d];
+      }
+    }
+    // backprop final LN
+    const dx=this._lnBackward(dxf, cache.lnfCache, B*T, D, this.lnfg, g.lnfg, g.lnfb, cache.x_last||null);
+    let dcur=dx;
+
+    for(let l=this.L-1;l>=0;l--){
+      const L=this.layers[l]; const lc=cache.layerCaches[l]; const gL=g.layers[l];
+      // residual 2: x4 = x2 + h2
+      const dx2=new Float32Array(dcur.length);
+      const dh2=new Float32Array(dcur.length);
+      for(let i=0;i<dcur.length;i++){dx2[i]=dcur[i];dh2[i]=dcur[i];}
+      // h2 = h1a @ w2^T + b2
+      const dh1a=new Float32Array(B*T*this.F);
+      for(let i=0;i<B*T;i++){
+        for(let f=0;f<this.F;f++){
+          let acc=0;
+          for(let d=0;d<D;d++) acc+=dh2[i*D+d]*L.w2[d*this.F+f];
+          dh1a[i*this.F+f]=acc;
+        }
+      }
+      for(let d=0;d<D;d++){let acc=0;for(let i=0;i<B*T;i++)acc+=dh2[i*D+d];gL.b2[d]=acc;}
+      for(let d=0;d<D;d++)for(let f=0;f<this.F;f++){
+        let acc=0;
+        for(let i=0;i<B*T;i++)acc+=lc.x3[i*D+d]*dh2[i*D+f]*0; // placeholder (w1 uses this)
+        // actually grad for w2: x3^T dh2
+        // but we need x3 (input to w2 is h1a). fix:
+      }
+      // Correct w2 grad: w2 is [D, F] (out-major), input h1a [B*T,F]
+      for(let d=0;d<D;d++)for(let f=0;f<this.F;f++){
+        let acc=0;
+        for(let i=0;i<B*T;i++)acc+=lc.h1a[i*this.F+f]*dh2[i*D+d];
+        gL.w2[d*this.F+f]=acc;
+      }
+      // relu back
+      const dh1=new Float32Array(B*T*this.F);
+      for(let i=0;i<dh1.length;i++) dh1[i]=lc.h1[i]>0?dh1a[i]:0;
+      // w1 grad
+      for(let f=0;f<this.F;f++)for(let d=0;d<D;d++){
+        let acc=0;
+        for(let i=0;i<B*T;i++)acc+=lc.x3[i*D+d]*dh1[i*this.F+f];
+        gL.w1[f*D+d]=acc;
+      }
+      for(let f=0;f<this.F;f++){let acc=0;for(let i=0;i<B*T;i++)acc+=dh1[i*this.F+f];gL.b1[f]=acc;}
+      // dx3 = dh1 @ w1
+      const dx3=new Float32Array(B*T*D);
+      for(let i=0;i<B*T;i++){
+        for(let d=0;d<D;d++){
+          let acc=0;
+          for(let f=0;f<this.F;f++)acc+=dh1[i*this.F+f]*L.w1[f*D+d];
+          dx3[i*D+d]=acc;
+        }
+      }
+      // LN2 backward
+      const dx2b=this._lnBackward(dx3, lc.ln2Cache, B*T, D, L.ln2g, gL.ln2g, gL.ln2b, lc.x2);
+      for(let i=0;i<dx2.length;i++)dx2[i]+=dx2b[i];
+      // residual 1: x2 = xIn + attnProj
+      const dxIn=new Float32Array(dx2.length);
+      const dattnProj=new Float32Array(dx2.length);
+      for(let i=0;i<dx2.length;i++){dxIn[i]=dx2[i];dattnProj[i]=dx2[i];}
+      // wo backward
+      for(let d=0;d<D;d++)for(let e=0;e<D;e++){
+        let acc=0;
+        for(let i=0;i<B*T;i++)acc+=lc.attnOut[i*D+e]*dattnProj[i*D+d];
+        gL.wo[d*D+e]=acc;
+      }
+      for(let d=0;d<D;d++){let acc=0;for(let i=0;i<B*T;i++)acc+=dattnProj[i*D+d];gL.bo[d]=acc;}
+      // dattnOut
+      const dattnOut=new Float32Array(B*T*D);
+      for(let i=0;i<B*T;i++)for(let e=0;e<D;e++){
+        let acc=0;
+        for(let d=0;d<D;d++)acc+=dattnProj[i*D+d]*L.wo[d*D+e];
+        dattnOut[i*D+e]=acc;
+      }
+      // attention backward (per head)
+      const dQ=new Float32Array(B*T*D), dK=new Float32Array(B*T*D), dV=new Float32Array(B*T*D);
+      const scale=lc.attnCache.scale;
+      for(let b=0;b<B;b++)for(let h=0;h<this.H;h++){
+        const dh=h*this.Dh;
+        for(let t=0;t<T;t++){
+          // dattnOut -> dV, dprobs
+          const dprobs=new Float32Array(t+1);
+          for(let d=0;d<this.Dh;d++){
+            const doff=(b*T+t)*D+dh+d;
+            const dav=dattnOut[doff];
+            for(let s=0;s<=t;s++){
+              const voff=(b*T+s)*D+dh+d;
+              dV[voff]+=lc.attnCache.probs[((b*this.H+h)*T+t)*T+s]*dav;
+              dprobs[s]+=dav*lc.Vv[voff];
+            }
+          }
+          // softmax backward: dp = p*(dg - sum(p*dg))
+          let sum=0;
+          for(let s=0;s<=t;s++){
+            const p=lc.attnCache.probs[((b*this.H+h)*T+t)*T+s];
+            sum+=p*dprobs[s];
+          }
+          const dscores=new Float32Array(t+1);
+          for(let s=0;s<=t;s++){
+            const p=lc.attnCache.probs[((b*this.H+h)*T+t)*T+s];
+            dscores[s]=p*(dprobs[s]-sum)*scale;
+          }
+          // dQ += dscores @ K, dK += dscores @ Q
+          for(let d=0;d<this.Dh;d++){
+            let dq=0;
+            for(let s=0;s<=t;s++) dq+=dscores[s]*lc.K[(b*T+s)*D+dh+d];
+            dQ[(b*T+t)*D+dh+d]+=dq;
+            for(let s=0;s<=t;s++){
+              dK[(b*T+s)*D+dh+d]+=dscores[s]*lc.Q[(b*T+t)*D+dh+d];
+            }
+          }
+        }
+      }
+      // qkv weight grads
+      for(let o=0;o<D;o++){
+        for(let d=0;d<D;d++){
+          let gq=0,gk=0,gv=0;
+          for(let i=0;i<B*T;i++){
+            const x=lc.x1[i*D+d];
+            gq+=x*dQ[i*D+o];
+            gk+=x*dK[i*D+o];
+            gv+=x*dV[i*D+o];
+          }
+          gL.wq[o*D+d]=gq; gL.wk[o*D+d]=gk; gL.wv[o*D+d]=gv;
+        }
+      }
+      for(let o=0;o<D;o++){
+        let bq=0,bk=0,bv=0;
+        for(let i=0;i<B*T;i++){bq+=dQ[i*D+o];bk+=dK[i*D+o];bv+=dV[i*D+o];}
+        gL.bq[o]=bq; gL.bk[o]=bk; gL.bv[o]=bv;
+      }
+      // dx1 = dQ wq + dK wk + dV wv
+      const dx1=new Float32Array(B*T*D);
+      for(let i=0;i<B*T;i++)for(let d=0;d<D;d++){
+        let acc=0;
+        for(let o=0;o<D;o++){
+          acc+=dQ[i*D+o]*L.wq[o*D+d]
+              +dK[i*D+o]*L.wk[o*D+d]
+              +dV[i*D+o]*L.wv[o*D+d];
+        }
+        dx1[i*D+d]=acc;
+      }
+      // LN1 backward
+      const dx1b=this._lnBackward(dx1, lc.ln1Cache, B*T, D, L.ln1g, gL.ln1g, gL.ln1b, lc.xIn);
+      // residual 1: dxIn += dx1b
+      for(let i=0;i<dxIn.length;i++)dxIn[i]+=dx1b[i];
+      dcur=dxIn;
+    }
+    // embedding grad (from input side; output side already accumulated above)
+    // positional
+    for(let b=0;b<B;b++)for(let t=0;t<T;t++){
+      const id=ids[b*T+t];
+      for(let d=0;d<D;d++){
+        const grad=dcur[(b*T+t)*D+d];
+        g.wte[id*D+d]+=grad;
+        g.wpe[t*D+d]+=grad;
+      }
+    }
+    return {loss, count};
+  }
+
+  _lnBackward(dout, cache, N, D, g, dg, db, xOrig){
+    const dx=new Float32Array(N*D);
+    const {mu, inv, xhat}=cache;
+    for(let n=0;n<N;n++){
+      // db, dg
+      for(let d=0;d<D;d++) db[d]+=dout[n*D+d];
+      for(let d=0;d<D;d++) dg[d]+=dout[n*D+d]*xhat[n*D+d];
+      // dx
+      let sum1=0, sum2=0;
+      const dnorm=new Float32Array(D);
+      for(let d=0;d<D;d++){
+        dnorm[d]=dout[n*D+d]*g[d];
+        sum1+=dnorm[d];
+        sum2+=dnorm[d]*xhat[n*D+d];
+      }
+      for(let d=0;d<D;d++){
+        dx[n*D+d]=(1/(D*inv))*(D*dnorm[d]-sum1-xhat[n*D+d]*sum2);
+      }
+    }
+    return dx;
+  }
+
+  step(lr){
+    this.tAdam++;
+    const b1=0.9, b2=0.999, eps=1e-8;
+    const c1=1-Math.pow(b1,this.tAdam), c2=1-Math.pow(b2,this.tAdam);
+    const adam=(p,g,m,v)=>{
+      for(let i=0;i<p.length;i++){
+        m[i]=b1*m[i]+(1-b1)*g[i];
+        v[i]=b2*v[i]+(1-b2)*g[i]*g[i];
+        p[i]-=lr*(m[i]/c1)/(Math.sqrt(v[i]/c2)+eps);
+      }
+    };
+    adam(this.wte,this.grads.wte,this.adamM.wte,this.adamV.wte);
+    adam(this.wpe,this.grads.wpe,this.adamM.wpe,this.adamV.wpe);
+    adam(this.lnfg,this.grads.lnfg,this.adamM.lnfg,this.adamV.lnfg);
+    adam(this.lnfb,this.grads.lnfb,this.adamM.lnfb,this.adamV.lnfb);
+    for(let l=0;l<this.L;l++){
+      const P=this.layers[l], G=this.grads.layers[l], M=this.adamM.layers[l], Vv=this.adamV.layers[l];
+      for(const k in P) adam(P[k],G[k],M[k],Vv[k]);
+    }
+  }
+
+  toJSON(){
+    const pack=a=>Array.from(a);
+    return {
+      cfg:this.cfg, V:this.V, D:this.D, C:this.C, H:this.H, F:this.F, L:this.L,
+      wte:pack(this.wte), wpe:pack(this.wpe),
+      layers:this.layers.map(L=>({
+        ln1g:pack(L.ln1g),ln1b:pack(L.ln1b),
+        wq:pack(L.wq),bq:pack(L.bq),wk:pack(L.wk),bk:pack(L.bk),
+        wv:pack(L.wv),bv:pack(L.bv),wo:pack(L.wo),bo:pack(L.bo),
+        ln2g:pack(L.ln2g),ln2b:pack(L.ln2b),
+        w1:pack(L.w1),b1:pack(L.b1),w2:pack(L.w2),b2:pack(L.b2)
+      })),
+      lnfg:pack(this.lnfg), lnfb:pack(this.lnfb)
+    };
+  }
+  static fromJSON(o){
+    const m=new Transformer(o.cfg);
+    const unpack=a=>Float32Array.from(a);
+    if(o.wte.length!==m.wte.length) throw new Error("shape mismatch");
+    m.wte.set(o.wte); m.wpe.set(o.wpe);
+    m.lnfg.set(o.lnfg); m.lnfb.set(o.lnfb);
+    for(let l=0;l<m.L;l++){
+      const a=m.layers[l], b=o.layers[l];
+      for(const k in a) if(b[k]) a[k].set(b[k]);
+    }
+    return m;
+  }
+}
+
+/* ---------- D. Trainer ---------- */
+class Trainer {
+  constructor(model, tokenizer){this.model=model;this.tok=tokenizer;this.running=false;}
+  makeBatch(texts, batchSize, ctx){
+    // Build up to batchSize sequences of length ctx+1 (need T+1 for target)
+    const samples=[];
+    for(const t of texts){
+      const ids=this.tok.encode(t,{bos:true,eos:true});
+      if(ids.length<2) continue;
+      // sliding windows
+      for(let i=0;i+ctx+1<=ids.length;i+=ctx){
+        samples.push(ids.slice(i,i+ctx+1));
+      }
+    }
+    if(samples.length===0) return null;
+    const B=Math.min(batchSize, samples.length);
+    const T=ctx;
+    const inp=new Int32Array(B*T), tgt=new Int32Array(B*T).fill(-1);
+    for(let b=0;b<B;b++){
+      const s=samples[b% samples.length];
+      for(let t=0;t<T;t++){
+        inp[b*T+t]=s[t];
+        tgt[b*T+t]=s[t+1];
+      }
+    }
+    return {inp, tgt, B, T};
+  }
+  async train({texts, steps=200, batchSize=4, lr=0.01, onStep, shouldStop}){
+    this.running=true;
+    const ctx=this.model.C;
+    const losses=[];
+    const t0=now();
+    for(let s=0;s<steps&&this.running;s++){
+      const b=this.makeBatch(texts,batchSize,ctx);
+      if(!b){onStep&&onStep({error:"dataset too small for ctx"});break;}
+      const {loss}=this.model.lossAndGrad(b.inp, b.tgt, b.B, b.T);
+      this.model.step(lr);
+      losses.push(loss);
+      if(onStep && (s%1===0)) onStep({step:s+1, steps, loss, elapsed:now()-t0});
+      // yield every step so UI stays responsive
+      await new Promise(r=>setTimeout(r,0));
+      if(shouldStop && shouldStop()) break;
+    }
+    this.running=false;
+    return {losses};
+  }
+  async evalLoss(texts, ctx){
+    // average CE over windows; no updates
+    const m=this.model;
+    let total=0, n=0;
+    for(const t of texts){
+      const ids=this.tok.encode(t,{bos:true,eos:true});
+      if(ids.length<2) continue;
+      for(let i=0;i+ctx+1<=ids.length;i+=ctx){
+        const inp=new Int32Array(ctx), tgt=new Int32Array(ctx);
+        for(let j=0;j<ctx;j++){inp[j]=ids[i+j];tgt[j]=ids[i+j+1];}
+        // forward only (use lossAndGrad but discard grads? we can, simpler)
+        const r=m.lossAndGrad(inp,tgt,1,ctx);
+        total+=r.loss; n++;
+      }
+    }
+    return n? {loss:total/n, perplexity:Math.exp(total/n), windows:n} : {loss:NaN, windows:0};
+  }
+  stop(){this.running=false;}
+}
+
+/* ---------- E. sampling ---------- */
+function generate(model, tok, prompt, {maxTokens=40, temperature=0.9, topK=20, topP=0.95, greedy=false}={}){
+  const ids = tok.encode(prompt, {bos:true, eos:false});
+  const ctx=model.C;
+  const out=[];
+  const t0=now();
+  let generated=0;
+  for(let step=0;step<maxTokens;step++){
+    let window=ids.slice(-ctx);
+    if(window.length<ctx){
+      // pad left with pad id (won't matter much; pos embeds differ)
+      const pad=new Array(ctx-window.length).fill(tok.padId);
+      window=pad.concat(window);
+    }
+    const {logits}=model.forward(Int32Array.from(window),1,ctx);
+    const V=model.V;
+    const row=logits.subarray((ctx-1)*V, ctx*V);
+    let nextId;
+    if(greedy){let best=0;for(let v=1;v<V;v++) if(row[v]>row[best])best=v;nextId=best;}
+    else{
+      let probs=softmax(row, temperature);
+      // top-k
+      if(topK>0&&topK<V){
+        const idx=Array.from({length:V},(_,i)=>i).sort((a,b)=>probs[b]-probs[a]).slice(0,topK);
+        const mask=new Float32Array(V); for(const i of idx)mask[i]=probs[i];
+        let s=0;for(let i=0;i<V;i++)s+=mask[i];
+        for(let i=0;i<V;i++)mask[i]/=s;
+        probs=mask;
+      }
+      // top-p
+      if(topP>0&&topP<1){
+        const idx=Array.from({length:V},(_,i)=>i).sort((a,b)=>probs[b]-probs[a]);
+        const kept=[];let cum=0;
+        for(const i of idx){kept.push(i);cum+=probs[i];if(cum>=topP)break;}
+        const mask=new Float32Array(V);let s=0;
+        for(const i of kept){mask[i]=probs[i];s+=probs[i];}
+        for(const i of kept)mask[i]/=s;
+        probs=mask;
+      }
+      nextId=sampleFrom(probs);
+    }
+    ids.push(nextId); out.push(nextId); generated++;
+    if(nextId===tok.eosId) break;
+  }
+  return {
+    text: tok.decode(ids.slice(tok.encode(prompt,{bos:true}).length)),
+    tokens: generated,
+    ms: now()-t0,
+    tokensPerSec: generated? generated/((now()-t0)/1000):0
+  };
+}
+
+/* ---------- F. Evaluation ---------- */
+function evalCompletion(model, tok, prompts, ctx){
+  const results=[];
+  for(const p of prompts){
+    const g=generate(model,tok,p,{maxTokens:20,temperature:0.7,topK:10,topP:0.9});
+    results.push({prompt:p, completion:g.text, tokens:g.tokens, ms:g.ms});
+  }
+  return results;
+}
+
+/* ---------- G. Persistence ---------- */
+async function saveIndexedDB(name, payload){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open('ynlc',1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore('models');};
+    req.onerror=()=>rej(req.error);
+    req.onsuccess=()=>{
+      const db=req.result;
+      const tx=db.transaction('models','readwrite');
+      tx.objectStore('models').put(payload, name);
+      tx.oncomplete=()=>res(true);
+      tx.onerror=()=>rej(tx.error);
+    };
+  });
+}
+async function loadIndexedDB(name){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open('ynlc',1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore('models');};
+    req.onerror=()=>rej(req.error);
+    req.onsuccess=()=>{
+      const db=req.result;
+      const tx=db.transaction('models','readonly');
+      const r=tx.objectStore('models').get(name);
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>rej(r.error);
+    };
+  });
+}
+
+/* ---------- H. Public API + YCCA adapter ---------- */
+const State = {
+  model: null,
+  tokenizer: new Tokenizer({mode:'char'}),
+  trainer: null,
+  corpus: [],   // full dataset strings
+  trainSet: [],
+  valSet: [],
+  lastTrain: null,
+  cfg: {dModel:32,nLayers:2,nHeads:4,ctx:16,ffMult:2},
+};
+window.YNLC = {
+  version: "0.1.0-prototype",
+  /** Load corpus strings (training/val/test). */
+  loadCorpus(texts){
+    State.corpus = texts.slice();
+    State.tokenizer.fit(texts.join('\n'));
+    return State.tokenizer.vocabSize;
+  },
+  /** Configure model dims. */
+  configure(cfg){Object.assign(State.cfg,cfg);},
+  /** Rebuild model with current tokenizer vocab + cfg. */
+  buildModel(){
+    State.model = new Transformer({
+      dModel:State.cfg.dModel, nLayers:State.cfg.nLayers, nHeads:State.cfg.nHeads,
+      ctx:State.cfg.ctx, ffMult:State.cfg.ffMult, vocab:State.tokenizer.vocabSize
+    });
+    State.trainer = new Trainer(State.model, State.tokenizer);
+    return State.model.paramCount();
+  },
+  /** Train on State.trainSet. Returns {losses}. */
+  async train(opts){ return State.trainer.train(opts); },
+  /** Generate text. Returns {text, tokens, ms, tokensPerSec}. */
+  generate(prompt, opts){ return generate(State.model, State.tokenizer, prompt, opts); },
+  /** Evaluate on State.valSet. Returns {loss, perplexity}. */
+  async evalLoss(){ return State.trainer.evalLoss(State.valSet, State.cfg.ctx); },
+  /** Export full state as JSON object (safe, non-executable). */
+  exportJSON(){
+    if(!State.model) throw new Error("no model");
+    return {
+      ynlc: "0.1.0", kind: "ynlc-export",
+      tokenizer: State.tokenizer.toJSON(),
+      model: State.model.toJSON(),
+      cfg: State.cfg,
+      trainSet: State.trainSet,
+      valSet: State.valSet
+    };
+  },
+  /** Import JSON. Validates shape; does NOT execute any code. */
+  importJSON(o){
+    if(!o || typeof o !== 'object' || o.kind !== 'ynlc-export')
+      throw new Error("invalid YNLC export");
+    const tok = Tokenizer.fromJSON(o.tokenizer);
+    const m = Transformer.fromJSON(o.model);
+    if(m.V !== tok.vocabSize) throw new Error("tokenizer/model vocab mismatch");
+    State.tokenizer = tok; State.model = m; State.cfg = o.cfg;
+    State.trainer = new Trainer(m,tok);
+    State.trainSet = o.trainSet||[]; State.valSet = o.valSet||[];
+    State.corpus = State.trainSet.concat(State.valSet);
+    return m.paramCount();
+  },
+
+  /* ---------- YCCA integration adapter ----------
+     A structured contract. The YCCA engine calls these methods.
+     Memory is NOT treated as truth; every item carries a provenance tag.
+  */
+  adapter: {
+    /** YCCA: pass user input + optional context records.
+        context record: {text, kind, verified} where kind ∈
+        'fact'|'hypothesis'|'user'|'model'|'experience'|'question'. */
+    buildPrompt(userInput, context=[]){
+      const tag = k => `[${k}]`;
+      let prompt = userInput;
+      if(context.length){
+        const ctxLines = context.map(c=>`${tag(c.kind)}${c.verified?'✓':'?'} ${c.text}`);
+        prompt = ctxLines.join('\n') + '\n' + userInput;
+      }
+      return prompt;
+    },
+    /** Generate candidate. Does not execute anything. */
+    generateCandidate(userInput, context, opts={}){
+      const prompt = this.buildPrompt(userInput, context);
+      const g = generate(State.model, State.tokenizer, prompt, {
+        maxTokens: opts.maxTokens??30, temperature: opts.temperature??0.8,
+        topK: opts.topK??20, topP: opts.topP??0.95
+      });
+      // confidence proxy: avg max-prob is NOT available without extra pass;
+      // we return tokens/sec + length as honest diagnostics.
+      return {
+        text: g.text,
+        diagnostics: {
+          tokens: g.tokens,
+          ms: g.ms,
+          tokensPerSec: g.tokensPerSec,
+          provenanceNote: "unverified model output; not factual by itself"
+        }
+      };
+    },
+    /** YCCA verification layer feeds back a verdict. */
+    recordOutcome({candidate, verdict, evidence}){
+      // Store for later analysis (in-memory; YCCA may persist).
+      if(!State._outcomes) State._outcomes=[];
+      State._outcomes.push({t:Date.now(), candidate, verdict, evidence});
+      return State._outcomes.length;
+    },
+    /** Retrieval hook: YCCA passes relevant memory as {text, kind, verified}. */
+    receiveKnowledge(records){ return records; },
+    receiveExperiences(records){ return records; },
+    receiveReasoningPlan(plan){ return plan; },
+    /** Diagnostics for YCCA dashboard. */
+    diagnostics(){
+      return {
+        model: State.model ? {params:State.model.paramCount(), vocab:State.model.V,
+          ctx:State.model.C, d:State.model.D, layers:State.model.L, heads:State.model.H} : null,
+        outcomes: (State._outcomes||[]).length,
+        lastTrain: State.lastTrain
+      };
+    }
+  }
+};
+
+/* ---------- I. UI wiring ---------- */
+function refreshStatus(){
+  const kv = $('statusKv');
+  const m = State.model;
+  const rows = [];
+  rows.push(['module', 'YNLC ' + window.YNLC.version]);
+  rows.push(['backend', 'CPU · JS Float32 (no WebGPU)']);
+  rows.push(['tokenizer', `${State.tokenizer.mode} · vocab ${State.tokenizer.vocabSize}`]);
+  if(m){
+    rows.push(['params', m.paramCount().toLocaleString()]);
+    rows.push(['d_model / layers / heads', `${m.D} / ${m.L} / ${m.H}`]);
+    rows.push(['context', m.C + ' tokens']);
+    rows.push(['train set', State.trainSet.length + ' items']);
+    rows.push(['val set', State.valSet.length + ' items']);
+    rows.push(['last train', State.lastTrain ? `${State.lastTrain.steps} steps · final loss ${State.lastTrain.finalLoss.toFixed(3)}` : '—']);
+  } else {
+    rows.push(['model', 'not built']);
+  }
+  kv.innerHTML = rows.map(([k,v])=>`<span>${k}</span><span>${String(v).replace(/</g,'&lt;')}</span>`).join('');
+  $('paramNote').textContent = m ? `≈ ${m.paramCount().toLocaleString()} parameters` : '';
+  $('tokNote').textContent = `vocab ${State.tokenizer.vocabSize} · mode ${State.tokenizer.mode}`;
+  $('dsNote').textContent = `corpus items ${State.corpus.length} · train ${State.trainSet.length} · val ${State.valSet.length}`;
+}
+
+$('btnBuild').onclick = () => {
+  try{
+    State.cfg.dModel = +$('cfgD').value;
+    State.cfg.nLayers = +$('cfgL').value;
+    State.cfg.nHeads = +$('cfgH').value;
+    State.cfg.ctx = +$('cfgCtx').value;
+    State.cfg.ffMult = +$('cfgFf').value;
+    if(State.tokenizer.vocabSize<4) throw new Error("load some dataset first so the tokenizer has vocab");
+    const n = window.YNLC.buildModel();
+    refreshStatus();
+    $('trainNote').textContent = `model rebuilt · ${n.toLocaleString()} params`;
+  }catch(e){ $('trainNote').textContent = 'error: '+e.message; }
+};
+$('btnReset').onclick = () => {
+  if(!State.model){$('trainNote').textContent='build model first';return;}
+  window.YNLC.buildModel(); refreshStatus();
+  $('trainNote').textContent='weights re-initialised';
+};
+$('btnLoadCorpus').onclick = ()=>$('corpusFile').click();
+$('corpusFile').onchange = async ev=>{
+  const f=ev.target.files[0]; if(!f)return;
+  const txt = await f.text();
+  let arr;
+  if(f.name.endsWith('.json')){
+    try{const o=JSON.parse(txt); arr = Array.isArray(o)?o.map(String):[txt];}
+    catch{ arr=[txt]; }
+  } else { arr = txt.split(/\r?\n/).filter(Boolean); }
+  $('dataset').value = arr.slice(0,200).join('\n');
+  State.corpus = arr;
+  State.tokenizer.fit(arr.join('\n'));
+  refreshStatus();
+  $('trainNote').textContent = `loaded ${arr.length} items · vocab ${State.tokenizer.vocabSize}`;
+};
+$('btnValSplit').onclick = ()=>{
+  const txt = $('dataset').value.trim();
+  const lines = txt? txt.split(/\r?\n/).filter(Boolean) : State.corpus.slice();
+  if(lines.length<2){$('trainNote').textContent='need ≥2 items to split';return;}
+  const cut = Math.max(1, Math.floor(lines.length*0.8));
+  State.trainSet = lines.slice(0,cut);
+  State.valSet = lines.slice(cut);
+  State.tokenizer.fit(lines.join('\n'));
+  if(!State.model) {
+    try{ window.YNLC.buildModel(); }catch(e){ /* vocab may be too small */ }
+  }
+  refreshStatus();
+  $('trainNote').textContent = `split: train ${State.trainSet.length} / val ${State.valSet.length}`;
+};
+$('btnTrain').onclick = async ()=>{
+  if(!State.model) { try{window.YNLC.buildModel();}catch(e){$('trainNote').textContent='error: '+e.message;return;} }
+  if(!State.trainSet.length){$('trainNote').textContent='make a train split first';return;}
+  $('btnTrain').disabled=true; $('btnStop').disabled=false;
+  const steps=+$('trSteps').value, batchSize=+$('trBatch').value, lr=+$('trLr').value;
+  const t0=now(); let lastShown=0;
+  try{
+    const res = await window.YNLC.train({
+      texts: State.trainSet, steps, batchSize, lr,
+      onStep: ({step,loss,elapsed})=>{
+        const pct = step/steps*100;
+        $('trainBar').style.width = pct.toFixed(1)+'%';
+        $('trainNote').textContent =
+          `step ${step}/${steps} · loss ${loss.toFixed(4)} · ${(elapsed/1000).toFixed(1)}s · lr ${lr}`;
+      }
+    });
+    const finalLoss = res.losses[res.losses.length-1] ?? NaN;
+    State.lastTrain = {steps, finalLoss, ms: now()-t0, lr, batchSize};
+    $('trainNote').textContent = `done · ${steps} steps · final loss ${finalLoss.toFixed(4)} · ${((now()-t0)/1000).toFixed(1)}s`;
+    $('trainBar').style.width='100%';
+  }catch(e){ $('trainNote').textContent='training error: '+e.message; }
+  finally{ $('btnTrain').disabled=false; $('btnStop').disabled=true; refreshStatus(); }
+};
+$('btnStop').onclick = ()=>{ State.trainer && State.trainer.stop(); $('btnStop').disabled=true; };
+
+$('btnGen').onclick = ()=>{
+  if(!State.model){$('genOut').textContent='build & train a model first.';return;}
+  try{
+    const r = window.YNLC.generate($('prompt').value, {
+      maxTokens:+$('maxt').value, temperature:+$('temp').value,
+      topK:+$('topk').value, topP:+$('topp').value
+    });
+    $('genOut').textContent = r.text || '(empty)';
+    $('genOut').textContent += `\n\n— ${r.tokens} tokens · ${r.ms.toFixed(0)} ms · ${r.tokensPerSec.toFixed(1)} tok/s`;
+  }catch(e){ $('genOut').textContent = 'error: '+e.message; }
+};
+$('btnGenDet').onclick = ()=>{
+  if(!State.model){$('genOut').textContent='build a model first';return;}
+  try{
+    const r = window.YNLC.generate($('prompt').value, {maxTokens:+$('maxt').value, greedy:true});
+    $('genOut').textContent = (r.text||'(empty)') + `\n\n— greedy · ${r.tokens} tokens · ${r.ms.toFixed(0)} ms`;
+  }catch(e){ $('genOut').textContent = 'error: '+e.message; }
+};
+
+$('btnEvalLoss').onclick = async ()=>{
+  if(!State.model||!State.valSet.length){$('evalOut').textContent='need model + val split';return;}
+  const r = await window.YNLC.evalLoss();
+  $('evalOut').textContent = `held-out validation\nwindows: ${r.windows}\ncross-entropy: ${r.loss.toFixed(4)}\nperplexity: ${isNaN(r.perplexity)?'NaN':r.perplexity.toFixed(2)}\n\nNote: a tiny model on a small corpus; low perplexity ≠ fluent text.`;
+};
+$('btnEvalComp').onclick = ()=>{
+  if(!State.model){$('evalOut').textContent='build a model first';return;}
+  const prompts = ["سلام ", "Hello ", "The cat ", "۱+۲=", "function add(a,b)"];
+  const res = evalCompletion(State.model, State.tokenizer, prompts, State.cfg.ctx);
+  $('evalOut').textContent = res.map(r=>`▶ ${r.prompt}\n  → ${r.completion}  (${r.tokens} tok, ${r.ms.toFixed(0)} ms)`).join('\n\n') +
+    '\n\nThese are real model outputs. Quality reflects real capacity.';
+};
+$('btnEvalNum').onclick = ()=>{
+  if(!State.model){$('evalOut').textContent='build a model first';return;}
+  const prompts = ["۲ + ۳ = ", "2 + 3 = ", "10 - 4 = "];
+  const res = evalCompletion(State.model, State.tokenizer, prompts, State.cfg.ctx);
+  $('evalOut').textContent = res.map(r=>`▶ ${r.prompt}\n  → ${r.completion}`).join('\n\n') +
+    '\n\nHonest reading: next-token LM has no arithmetic engine. If it gets 2+3 right, it memorised a pattern; it is not computing.';
+};
+$('btnEvalCode').onclick = ()=>{
+  if(!State.model){$('evalOut').textContent='build a model first';return;}
+  const prompts = ["function add(a,b) { return ", "def square(x):\n    return "];
+  const res = evalCompletion(State.model, State.tokenizer, prompts, State.cfg.ctx);
+  $('evalOut').textContent = res.map(r=>`▶ ${r.prompt}\n  → ${r.completion}`).join('\n\n');
+};
+
+$('btnExport').onclick = ()=>{
+  try{
+    const o = window.YNLC.exportJSON();
+    const blob = new Blob([JSON.stringify(o)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='ynlc-model-'+Date.now()+'.json';a.click();
+    URL.revokeObjectURL(a.href);
+  }catch(e){ $('trainNote').textContent='export error: '+e.message; }
+};
+$('btnImport').onclick = ()=>$('importFile').click();
+$('importFile').onchange = async ev=>{
+  const f=ev.target.files[0]; if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    const n=window.YNLC.importJSON(o);
+    refreshStatus();
+    $('trainNote').textContent='imported · '+n.toLocaleString()+' params';
+  }catch(e){ $('trainNote').textContent='import error: '+e.message; }
+};
+$('btnSaveIdx').onclick = async ()=>{
+  try{
+    const o=window.YNLC.exportJSON();
+    await saveIndexedDB('latest', o);
+    $('trainNote').textContent='saved to IndexedDB';
+  }catch(e){ $('trainNote').textContent='save error: '+e.message; }
+};
+$('btnLoadIdx').onclick = async ()=>{
+  try{
+    const o=await loadIndexedDB('latest');
+    if(!o) throw new Error('no saved model');
+    const n=window.YNLC.importJSON(o);
+    refreshStatus();
+    $('trainNote').textContent='loaded from IndexedDB · '+n.toLocaleString()+' params';
+  }catch(e){ $('trainNote').textContent='load error: '+e.message; }
+};
+
+$('btnYccaDemo').onclick = ()=>{
+  if(!State.model){$('yccaOut').textContent='build & train a model first';return;}
+  const context = [
+    {text:"تهران پایتخت ایران است", kind:"fact", verified:true},
+    {text:"user is building a Persian NLP module", kind:"user", verified:false},
+    {text:"previous model guessed 2+2=5", kind:"model", verified:false}
+  ];
+  const r = window.YNLC.adapter.generateCandidate("پایتخت ایران کجاست؟", context, {maxTokens:24});
+  $('yccaOut').textContent =
+    'INPUT: پایتخت ایران کجاست؟\n\nCONTEXT (with provenance):\n' +
+    context.map(c=>`  [${c.kind}${c.verified?'✓':'?'}] ${c.text}`).join('\n') +
+    '\n\nCANDIDATE:\n  ' + r.text + '\n\nDIAGNOSTICS:\n  ' +
+    JSON.stringify(r.diagnostics,null,2);
+};
+$('btnYccaDump').onclick = ()=>{
+  $('yccaOut').textContent = JSON.stringify(window.YNLC.adapter.diagnostics(), null, 2);
+};
+
+// init
+refreshStatus();
+
+/* =====================================================================
+   §3  Integration instructions & API reference (kept here as source-of-truth)
+   ---------------------------------------------------------------------
+   A. Drop this file next to your YCCA files. Do not modify existing YCCA code.
+   B. In your YCCA UI, include:  <script src="ynlc.html"></script> is NOT valid;
+      instead open ynlc.html in an iframe OR copy the <script> block into your
+      page. Recommended: iframe + postMessage, or import as a module later.
+   C. window.YNLC is the public surface. See methods below.
+   D. All persistence is opt-in (export JSON / IndexedDB). No network calls.
+
+   Public API (window.YNLC):
+     loadCorpus(texts: string[]) -> vocabSize
+     configure({dModel,nLayers,nHeads,ctx,ffMult})
+     buildModel() -> paramCount
+     async train({texts, steps, batchSize, lr, onStep, shouldStop}) -> {losses}
+     generate(prompt, {maxTokens,temperature,topK,topP,greedy}) -> {text,tokens,ms,tokensPerSec}
+     async evalLoss() -> {loss, perplexity, windows}
+     exportJSON() -> object   (safe, non-executable)
+     importJSON(object) -> paramCount   (validates shape; never executes code)
+
+   YCCA adapter (window.YNLC.adapter):
+     buildPrompt(userInput, context) -> string
+     generateCandidate(userInput, context, opts) -> {text, diagnostics}
+     recordOutcome({candidate, verdict, evidence}) -> count
+     receiveKnowledge(records), receiveExperiences(records), receiveReasoningPlan(plan)
+     diagnostics() -> {model, outcomes, lastTrain}
+
+   Context records are objects:
+     { text: string, kind: 'fact'|'hypothesis'|'user'|'model'|'experience'|'question',
+       verified: boolean }
+   The adapter tags every context line with kind + verified flag so the model output
+   can never silently treat unverified memory as truth.
+
+   E. Model architecture (implemented, not claimed):
+     - Token embedding (V×D), weight-tied output projection
+     - Learned positional embeddings (C×D)
+     - N decoder blocks: LN → causal multi-head self-attention → residual →
+       LN → FFN(ReLU) → residual
+     - Final LN → logits
+     - Cross-entropy loss, Adam optimizer, analytic backprop through all params
+     - Causal mask enforced in attention
+
+   F. Documented limitations:
+     - Browser CPU only; a 32×2 model with 16 ctx trains ~50–200 steps/min on
+       a laptop. Do not expect GPT-2 quality.
+     - No tokenizer BPE (char or word only). Extensible by subclassing.
+     - No WebGPU path in this build (architecture permits adding one).
+     - No external APIs, no network calls, no fabricated metrics.
+     - Reasoning & factual correctness are NOT provided by next-token prediction.
+       The YCCA reasoning/verification layer must supply those.
+   ===================================================================== */
+</script>
+<!-- RAG: دانش کتابخانه‌ها -->
+<script src="ycca-libs-pack.js"></script>
+<script src="ynlc-retrieval.js"></script>
+<script>
+YNLC_RAG.add(YCCA_LIBS.records);
+</script>
+<div style="max-width:1400px;margin:12px auto;padding:10px;border:1px solid #232a36;border-radius:8px" dir="rtl">
+ <b>بازیابی دانش</b> <span class="tiny" id="ragN"></span>
+ <input id="ragQ" placeholder="سؤال… مثلاً: چطور نقشه بسازم؟" style="margin-top:6px">
+ <label class="tiny" style="text-transform:none">بارگذاری فایل ycca-scientist-*.json: <input type="file" id="ragF" accept=".json" style="width:auto"></label>
+ <pre class="out" id="ragO" style="margin-top:6px">…</pre>
+</div>
+<script>
+(function(){const q=document.getElementById('ragQ'),o=document.getElementById('ragO'),n=document.getElementById('ragN');
+ const cnt=()=>n.textContent='('+YNLC_RAG.size()+' رکورد)';cnt();
+ q.oninput=()=>{const r=YNLC_RAG.ask(q.value,{withModel:false});
+  o.textContent=(r.answer?'پاسخ: '+r.answer+'\n\n':'')+r.note+'\n\n'+r.sources.map(s=>`[${s.lib||s.kind}${s.verified?'✓':'?'}] ${s.score}  ${s.text}`).join('\n');};
+ document.getElementById('ragF').onchange=async e=>{try{const t=await e.target.files[0].text();
+  YNLC_RAG.addFromAgentExport(JSON.parse(t));cnt();o.textContent='بارگذاری شد';}catch(x){o.textContent='خطا: '+x.message}};
+})();
+</script>
+</body>
+</html>

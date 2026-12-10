@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101514">
+  <meta name="description" content="هسته شناختی ترکیبی YCCA و NeuroMem؛ حافظه چندلایه، بازیابی، محاسبه امن و فراشناخت، کاملاً محلی.">
+  <title>YCCA × NeuroMem — Unified Cognitive Agent</title>
+  <style>
+:root{color-scheme:dark;--bg:#101514;--panel:#171f1d;--panel2:#1c2825;--line:#2b3b36;--text:#e8f0ec;--muted:#91a39b;--accent:#62d6b1;--accent2:#b9e7d5;--warn:#e9bd75;--danger:#f08d8d;--radius:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#20332d 0,transparent 38%),var(--bg);color:var(--text);padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));line-height:1.65}button,input,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}.topbar,main{max-width:1180px;margin-inline:auto}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:14px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:46px;height:46px;display:grid;place-items:center;border:1px solid #477768;border-radius:14px;color:var(--accent);font-weight:800;letter-spacing:-1px;background:#1c302a}.brand h1{font-size:16px;margin:0;font-weight:750;direction:ltr;text-align:right}.brand p{font-size:11px;color:var(--muted);margin:2px 0 0;direction:ltr;text-align:right}.brand p span{color:var(--accent)}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}.status i{width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px #62d6b1}.panel{background:linear-gradient(145deg,rgba(28,40,37,.97),rgba(20,29,27,.98));border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 14px 45px #0002}.hero{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-bottom:16px}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--accent);font-weight:800;direction:ltr;text-align:right}.hero h2{font-size:25px;margin:5px 0}.hero p,.sub{color:var(--muted);font-size:13px;margin:0}.hero-stats{display:flex;gap:12px}.hero-stats div{min-width:76px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#101917;text-align:center}.hero-stats b{display:block;font-size:22px;color:var(--accent);direction:ltr}.hero-stats small{font-size:10px;color:var(--muted)}.grid-main{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}.section-head h2{font-size:17px;margin:2px 0 0}.chip{font-size:9px;letter-spacing:1px;color:var(--accent);border:1px solid #376354;border-radius:999px;padding:4px 9px;white-space:nowrap;direction:ltr}.muted-chip{color:var(--muted);border-color:var(--line)}textarea,input{width:100%;color:var(--text);background:#101816;border:1px solid var(--line);border-radius:11px;padding:12px 13px;outline:none;min-width:0}textarea{resize:vertical;min-height:86px}input:focus,textarea:focus{border-color:#5cae91;box-shadow:0 0 0 3px #62d6b118}.controls,.memory-inputs,.inline-form{display:flex;align-items:center;gap:9px;margin-top:10px}.threshold,.importance{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}.threshold input{width:67px;padding:8px}.importance input{width:55px;padding:9px}.primary,.soft,.sleep{border:1px solid transparent;border-radius:10px;padding:10px 15px;font-weight:700;font-size:12px;min-height:42px}.primary{background:var(--accent);color:#10221b}.primary span{margin-right:7px}.soft{background:#24332e;border-color:#3a5148;color:var(--accent2)}.sleep{background:#302b22;border-color:#594a31;color:#f0cc8e}.answer{margin-top:14px;padding:14px;border-radius:12px;background:#101816;border:1px solid var(--line);font-size:15px;min-height:52px}.answer.empty,.muted{color:var(--muted)}.answer .confidence{display:inline-block;margin-right:8px;color:var(--accent);font-size:10px}.answer .abstain{color:var(--warn)}.feedback{display:flex;gap:8px;margin-top:9px}.hidden{display:none}.trace-list{max-height:320px;overflow:auto}.trace-item{padding:9px 0;border-bottom:1px dashed var(--line);font-size:12px}.trace-item:last-child{border:0}.trace-item b{color:var(--accent2)}.trace-item p{margin:2px 0 0;color:var(--muted)}.memory-panel{margin-bottom:16px}.memory-chip{color:#9bdcc3;border-color:#376354}.memory-inputs input:first-child{flex:1}.recall-row{margin-top:9px}.recall-results{padding:10px 12px;background:#101816;border:1px solid var(--line);border-radius:11px;margin-top:12px;min-height:43px}.result-item{font-size:12px;padding:7px 0;border-bottom:1px dashed var(--line)}.result-item:last-child{border:0}.result-type{font-size:9px;color:var(--accent);margin-left:7px}.memory-columns{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:13px}.memory-card{background:#121a18;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}.memory-title{display:flex;justify-content:space-between;align-items:center}.memory-title h3{font-size:13px;margin:0}.memory-title span{font-size:10px;color:var(--muted)}.memory-list{margin-top:9px;max-height:180px;overflow:auto}.memory-item{font-size:11px;color:var(--muted);padding:7px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}.memory-item:last-child{border:0}.memory-item strong{color:var(--text);font-weight:600}.memory-item small{display:block;color:#71857b;font-size:9px}.grid-bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}.inline-form input{flex:1}.knowledge-list{max-height:210px;overflow:auto;margin-top:12px}.knowledge-item{font-size:11px;padding:6px 0;border-bottom:1px dashed var(--line);color:var(--muted)}.benchmark-panel>button{margin-top:12px}.benchmark-results{margin-top:12px;overflow-x:auto}.benchmark-results table{width:100%;border-collapse:collapse;font-size:11px}.benchmark-results th,.benchmark-results td{padding:7px;border:1px solid var(--line);text-align:center}.benchmark-results th{color:var(--accent2)}footer{display:flex;justify-content:space-between;gap:12px;color:#71857b;font-size:10px;padding:18px 4px 0;direction:ltr}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){body{padding-inline:12px}.grid-main,.grid-bottom{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.hero-stats{width:100%}.hero-stats div{flex:1}.panel{padding:17px}.memory-columns{grid-template-columns:1fr}.memory-list{max-height:130px}.memory-inputs{flex-wrap:wrap}.memory-inputs input:first-child{flex-basis:100%}.recall-row input{flex-basis:100%}.controls{flex-wrap:wrap}.controls .primary{flex:1}.topbar{align-items:flex-start}.status{font-size:10px}footer{flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .15s,filter .15s}button:active{transform:translateY(1px);filter:brightness(.92)}}
+
+.train-panel{margin-top:16px}.train-panel h3{margin:14px 0 6px;color:var(--accent2)}.train-inputs{flex-wrap:wrap}.memory-inputs.train-inputs .importance input{width:84px}.train-panel svg{margin-top:6px;border:1px solid var(--line);border-radius:10px;background:#101816}.train-panel b{color:var(--accent)}
+select{color:var(--text);background:#101816;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;max-width:100%}
+.llm-panel{margin-top:16px}.llm-panel .controls{flex-wrap:wrap}.llm-panel [hidden]{display:none!important}.llm-panel textarea{margin-top:10px}.llm-panel .answer details{margin-top:10px}.llm-panel .answer .confidence{display:block;margin:8px 0 0}
+#llmEndBox{display:flex;flex:1 1 100%;gap:9px;flex-wrap:wrap}#llmEndBox[hidden]{display:none}#llmEndBox input{width:auto;flex:1 1 170px}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">Y×N</div><div><h1>Unified Cognitive Agent</h1><p>YCCA Cognitive Core <span>×</span> NeuroMem Memory Engine</p></div></div>
+    <div class="status"><i></i><span id="runtimeStatus">موتور محلی فعال</span></div>
+  </header>
+  <main>
+    <section class="hero panel">
+      <div><div class="eyebrow">LOCAL · MODULAR · EXPLAINABLE</div><h2>عامل شناختی ترکیبی</h2><p>مسیریابی، بازیابی دانش، حافظه رویدادی و معنایی، تصمیم‌گیری و کنترل اطمینان در یک چرخه یکپارچه.</p></div>
+      <div class="hero-stats"><div><b id="statMem">0</b><small>خاطره</small></div><div><b id="statSem">0</b><small>مفهوم معنایی</small></div><div><b id="statDay">0</b><small>چرخه خواب</small></div></div>
+    </section>
+
+    <section class="grid-main">
+      <section class="panel ask-panel">
+        <div class="section-head"><div><div class="eyebrow">01 / COGNITIVE LOOP</div><h2>پرسش از عامل</h2></div><span class="chip">YCCA CORE</span></div>
+        <label class="sr-only" for="question">پرسش</label>
+        <textarea id="question" rows="3" placeholder="مثلاً: ۱۲ × (۳ + ۴) یا پایتخت فرانسه کجاست؟"></textarea>
+        <div class="controls"><label class="threshold">آستانه اطمینان <input id="threshold" type="number" min="0.1" max="0.95" step="0.05" value="0.55"></label><button id="askBtn" class="primary">تحلیل و پاسخ <span>↵</span></button></div>
+        <div id="answer" class="answer empty">پرسش خود را وارد کنید تا مسیر شناختی اجرا شود.</div>
+        <div class="controls"><button id="genBtn" class="soft">✎ تولید پاسخ با مدل زبانی (گرادیانی)</button></div><div id="genOut" class="answer empty">خروجی مدل مولد اینجا نمایش داده می‌شود (ابتدا در پنل 06 آموزش دهید).</div>
+        <div id="feedback" class="feedback hidden"><button id="correctBtn" class="soft">✓ پاسخ درست بود</button><button id="wrongBtn" class="soft">✕ پاسخ نادرست بود</button><button id="undoBtn" class="soft">↶ لغو آخرین بازخورد</button><input id="correctionText" type="text" placeholder="پاسخ صحیح را آموزش بده…"><button id="teachBtn" class="soft">آموزش</button></div>
+      </section>
+      <section class="panel trace-panel">
+        <div class="section-head"><div><div class="eyebrow">02 / TRANSPARENCY</div><h2>ردّ پردازش</h2></div><span class="chip muted-chip">TRACE</span></div>
+        <div id="trace" class="trace-list"><p class="muted">پس از ارسال پرسش، مراحل تصمیم‌گیری اینجا نمایش داده می‌شود.</p></div>
+      </section>
+    </section>
+
+    <section class="panel memory-panel">
+      <div class="section-head"><div><div class="eyebrow">03 / NEUROMEM ENGINE</div><h2>حافظه و یادگیری</h2><p class="sub">ثبت تجربه، بازیابی شباهت‌محور و تثبیت انتخابی در چرخه خواب</p></div><span class="chip memory-chip">MEMORY SYSTEM</span></div>
+      <div class="memory-inputs">
+        <input id="memoryText" type="text" placeholder="یک خاطره یا واقعیت برای ذخیره بنویسید…">
+        <label class="importance">اهمیت <input id="importance" type="number" min="0" max="10" value="5"></label>
+        <button id="saveMemory" class="primary">ثبت در حافظه</button>
+      </div>
+      <div class="memory-inputs recall-row"><input id="recallQuery" type="text" placeholder="در حافظه چه چیزی را جست‌وجو کنم؟"><button id="recallBtn" class="soft">بازیابی</button><button id="sleepBtn" class="sleep">☾ چرخه خواب</button><button id="exportBtn" class="soft">خروجی پشتیبان</button><button id="importBtn" class="soft">ورود پشتیبان</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+      <div id="recallResults" class="recall-results"><p class="muted">نتایج بازیابی در این بخش نمایش داده می‌شوند.</p></div>
+      <div class="memory-columns">
+        <article class="memory-card"><div class="memory-title"><h3>حافظه کاری</h3><span id="wmCount">0/7</span></div><div id="workingList" class="memory-list"></div></article>
+        <article class="memory-card"><div class="memory-title"><h3>حافظه رویدادی</h3><span id="epCount">0</span></div><div id="episodicList" class="memory-list"></div></article>
+        <article class="memory-card"><div class="memory-title"><h3>حافظه معنایی</h3><span id="semCount">0</span></div><div id="semanticList" class="memory-list"></div></article>
+      </div>
+    </section>
+
+    <section class="grid-bottom">
+      <section class="panel knowledge-panel">
+        <div class="section-head"><div><div class="eyebrow">04 / KNOWLEDGE BASE</div><h2>دانش صریح</h2></div><span class="chip">BM25</span></div>
+        <div class="inline-form"><input id="knowledgeText" type="text" placeholder="یک واقعیت قابل بازیابی اضافه کنید…"><button id="addKnowledge" class="soft">افزودن</button></div>
+        <textarea id="bulkText" rows="3" placeholder="چند واقعیت، هر کدام در یک خط. برای ساخت جفت آموزشی: پرسش => واقعیت"></textarea><button id="bulkBtn" class="soft">افزودن گروهی</button>
+        <div id="knowledgeList" class="knowledge-list"></div>
+      </section>
+      <section class="panel benchmark-panel">
+        <div class="section-head"><div><div class="eyebrow">05 / EVALUATION</div><h2>ارزیابی داخلی</h2></div><span class="chip">DETERMINISTIC</span></div>
+        <p class="sub">مجموعه آزمون کوچک و دست‌ساز؛ برای مقایسه مهندسی، نه اثبات علمی.</p>
+        <button id="benchmarkBtn" class="soft">اجرای بنچمارک بزرگ (۴۶ واقعیت + ۵۰۰۰ سند)</button> <button id="benchFileBtn" class="soft">بنچمارک روی داده خودم (JSON)</button><input id="benchFile" type="file" accept=".json" hidden>
+        <div id="benchmarkResults" class="benchmark-results"><p class="muted">هنوز آزمونی اجرا نشده است.</p></div>
+      </section>
+    </section>
+    <section class="panel train-panel">
+      <div class="section-head"><div><div class="eyebrow">06 / GRADIENT LEARNING</div><h2>آموزش با گرادیان</h2><p class="sub">وزن‌های قابل‌یادگیری با Adam، اپوک و داده اعتبارسنجی؛ فقط در صورت بهبود روی داده کنار گذاشته‌شده پذیرفته می‌شوند.</p></div><span class="chip">ADAM · EPOCHS</span></div>
+      <div id="trainData" class="sub"></div>
+      <div class="memory-inputs train-inputs">
+        <label class="importance">اپوک <input id="trEpochs" type="number" min="1" max="300" value="40"></label>
+        <label class="importance">نرخ یادگیری <input id="trLr" type="number" min="0.0001" max="0.1" step="0.001" value="0.003"></label>
+        <label class="importance">اندازه دسته <input id="trBatch" type="number" min="2" max="64" value="16"></label>
+        <button id="trainBtn" class="primary">آموزش با گرادیان</button>
+        <label class="importance">اپوک مولد <input id="genEpochs" type="number" min="1" max="100" value="12"></label><button id="trainGenBtn" class="soft">آموزش مدل مولد</button>
+        <button id="resetWeightsBtn" class="soft">بازنشانی وزن‌ها</button>
+      </div>
+      <details><summary class="sub">جفت‌های آموزشی (پرسش←واقعیت) — حذف موارد غلط</summary><div id="pairList" class="knowledge-list"></div></details>
+      <div id="trainStatus" class="recall-results"><p class="muted">برای آموزش، ابتدا پرسش بپرسید و به پاسخ‌ها بازخورد بدهید و چند واقعیت به دانش صریح اضافه کنید.</p></div>
+      <div id="trainReport" class="benchmark-results"></div>
+    </section>
+    <section class="panel libs-panel">
+      <div class="section-head"><div><div class="eyebrow">07 / LIBRARY KNOWLEDGE</div><h2>دانش کتابخانه‌ها (YNLC)</h2><p class="sub">بازیابی از رکوردهای تأییدشدهٔ کتابخانه‌های وب؛ بدون شواهد کافی پاسخ نمی‌دهد.</p></div><span class="chip">BM25 · TRIGRAM</span></div>
+      <div class="inline-form"><input id="libQuery" type="text" placeholder="مثلاً: چطور نقشه بسازم؟ / نمودار میله‌ای / فایل اکسل"><button id="libAsk" class="primary">جست‌وجو</button></div>
+      <div id="libOut" class="answer empty">پرسش خود را بنویسید.</div>
+      <div class="controls"><button id="libToAgent" class="soft">افزودن این دانش به دانش صریح عامل</button><a class="soft" href="./ynlc-rag.html" style="text-decoration:none;display:inline-flex;align-items:center">مدل YNLC</a><a class="soft" href="./ycca-tutorial.html" style="text-decoration:none;display:inline-flex;align-items:center">آموزش</a></div>
+    </section>
+    <section class="panel llm-panel" id="llmPanel">
+      <div class="section-head"><div><div class="eyebrow">08 / LANGUAGE MODEL</div><h2>متن و نظر با مدل زبانی</h2><p class="sub">مدل از پیش‌آموزش‌دیده در مرورگر (WebLLM) یا سرور شما اجرا می‌شود؛ دانش و حافظهٔ عامل به‌عنوان مدرک به آن داده می‌شود. وزن‌های مدل آموزش نمی‌بینند؛ «یادگیری» همان دانش، حافظه و بازخورد شماست.</p></div><span class="chip">RAG · WEBGPU</span></div>
+      <div class="controls">
+        <label class="importance">منبع <select id="llmBackend"><option value="webllm">مرورگر (WebLLM)</option><option value="endpoint">سرور سازگار با OpenAI</option></select></label>
+        <span id="llmWebBox"><label class="importance">مدل <select id="llmModel"></select></label></span>
+        <span id="llmEndBox" hidden class="controls"><input id="llmUrl" value="http://localhost:11434/v1" placeholder="آدرس پایه" dir="ltr"><input id="llmEndModel" value="qwen2.5:3b" placeholder="نام مدل" dir="ltr"><input id="llmKey" type="password" placeholder="کلید (اختیاری، ذخیره نمی‌شود)" dir="ltr" autocomplete="off"></span>
+        <button id="llmLoad" class="soft">بارگذاری مدل</button>
+      </div>
+      <div id="llmStatus" class="sub" aria-live="polite">مدل بارگذاری نشده است. بار اول دانلود می‌شود و در کش مرورگر می‌ماند.</div>
+      <div class="controls"><label class="importance">حالت <select id="llmMode"></select></label><button id="llmClear" class="soft">پاک‌کردن تاریخچه</button></div>
+      <textarea id="llmQuestion" placeholder="پرسش، موضوع نظر، یا متنی که می‌خواهید نوشته شود"></textarea>
+      <div class="controls"><button id="llmRun" class="primary">تولید</button><button id="llmStop" class="soft">توقف</button></div>
+      <div id="llmOut" class="answer empty">خروجی اینجا نمایش داده می‌شود.</div>
+      <div id="llmFeedback" class="feedback hidden"><button id="llmOk" class="soft">✓ مفید بود، به حافظه ببر</button><button id="llmNo" class="soft">✕ نه</button></div>
+    </section>
+    <footer><span>YCCA × NeuroMem · Unified Cognitive Architecture</span><span>Local-first · Local-first · optional LLM (WebLLM / your server)</span></footer>
+  </main>
+  <script>
+/* YCCA Libs Pack v1 — دانش کتابخانه‌های پرکاربرد وب، با برچسب منشأ (provenance)
+   استفاده: <script src="ycca-libs-pack.js"><\/script>
+   YCCA_LIBS.records            -> [{text,kind:'fact',verified:true,lib}]
+   YCCA_LIBS.search("نمودار")   -> بهترین رکوردها برای context
+   YCCA_LIBS.trainTexts()       -> متن‌های کوتاه برای YNLC.loadCorpus / train */
+(function(g){
+const L=[
+["Chart.js","https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js","نمودار خطی، میله‌ای و دایره‌ای روی canvas",
+ "new Chart(document.getElementById('c'),{type:'bar',data:{labels:['الف','ب'],datasets:[{label:'فروش',data:[3,5]}]}});"],
+["D3","https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js","مصورسازی سفارشی داده با SVG",
+ "d3.select('svg').selectAll('circle').data([10,20,30]).join('circle').attr('cx',(d,i)=>i*50+20).attr('r',d=>d/2);"],
+["Three.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","صحنهٔ سه‌بعدی در مرورگر",
+ "const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000),r=new THREE.WebGLRenderer();"],
+["React","https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js","ساخت رابط کاربری با کامپوننت؛ همراه react-dom همان نسخه",
+ "ReactDOM.createRoot(root).render(React.createElement('h1',null,'سلام'));"],
+["Tailwind","https://cdn.tailwindcss.com/3.4.17","استایل‌دهی با کلاس‌های آماده بدون نوشتن CSS",
+ "<div class=\"p-4 rounded-xl bg-slate-800 text-white\">سلام</div>"],
+["Alpine.js","https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js","تعامل سبک بدون بیلد با ویژگی‌های x-data و x-on",
+ "<div x-data=\"{n:0}\"><button @click=\"n++\" x-text=\"n\"></button></div>"],
+["Leaflet","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js","نقشهٔ تعاملی؛ فایل CSS هم لازم است",
+ "const m=L.map('map').setView([35.69,51.39],11);L.marker([35.69,51.39]).addTo(m);"],
+["marked","https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js","تبدیل Markdown به HTML",
+ "el.innerHTML=marked.parse('# عنوان');"],
+["Day.js","https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js","کار سبک با تاریخ و زمان",
+ "dayjs().add(7,'day').format('YYYY-MM-DD');"],
+["Lodash","https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js","توابع کمکی برای آرایه و شیء",
+ "_.debounce(save,300); _.groupBy(items,'type');"],
+["SheetJS","https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js","خواندن و نوشتن فایل اکسل",
+ "const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'S');XLSX.writeFile(wb,'a.xlsx');"]
+];
+const R=[];
+L.forEach(([n,u,w,s])=>{
+ R.push({lib:n,kind:'fact',verified:true,text:`${n}: ${w}`});
+ R.push({lib:n,kind:'fact',verified:true,text:`${n} با این تگ بارگذاری می‌شود: <script src="${u}"><\/script>`});
+ R.push({lib:n,kind:'fact',verified:true,text:`نمونهٔ ${n}: ${s}`});
+});
+R.push({lib:'عمومی',kind:'fact',verified:true,text:'نسخهٔ کتابخانه را همیشه ثابت (pin) کن و ترجیحاً فایل را در مخزن خودت نگه دار تا به CDN وابسته نباشی'});
+R.push({lib:'عمومی',kind:'fact',verified:true,text:'خروجی مدل کوچک فقط پیشنهاد است؛ قبل از اجرا باید کد را بخوانی و تست کنی'});
+const tok=s=>s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+g.YCCA_LIBS={records:R,
+ search(q,k=4){const t=new Set(tok(q));
+  return R.map(r=>({r,s:tok(r.text+' '+r.lib).filter(w=>t.has(w)).length+(t.has(r.lib.toLowerCase())?3:0)}))
+   .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k).map(x=>x.r);},
+ trainTexts(){return R.map(r=>r.text);}};
+})(window);
+
+</script>
+  <script>
+/* YNLC Retrieval (RAG) v1 — بازیابی دانش با BM25 + n-gram حرفی (مناسب فارسی)
+   وابستگی: هیچ. اگر window.YNLC باشد، تولید مدل هم اضافه می‌شود.
+   API:
+     YNLC_RAG.add(records)            records: [{text,kind,verified,lib?}]
+     YNLC_RAG.addFromAgentExport(obj) فایل ycca-scientist-*.json (کلید knowledge)
+     YNLC_RAG.search(q,k)             -> [{text,kind,verified,score}]
+     YNLC_RAG.ask(q,{k,minScore,withModel,maxTokens}) -> {answer,sources,candidate,note}
+     YNLC_RAG.size() */
+(function(g){
+const DOCS=[]; let IDX=null;
+const norm=s=>String(s).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0640]/g,'')
+  .replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x06F0).toLowerCase();
+function terms(s){const out=[];
+  for(const w of norm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean)){
+    out.push('w:'+w);
+    const p='#'+w+'#'; if(p.length>3) for(let i=0;i+3<=p.length;i++) out.push('g:'+p.slice(i,i+3));
+  } return out;}
+function build(){const df=new Map();let tot=0;
+  DOCS.forEach(d=>{d.t=terms(d.text+' '+(d.lib||''));d.tf=new Map();
+    d.t.forEach(x=>d.tf.set(x,(d.tf.get(x)||0)+1));tot+=d.t.length;
+    d.tf.forEach((_,x)=>df.set(x,(df.get(x)||0)+1));});
+  IDX={df,avg:tot/Math.max(1,DOCS.length)};}
+function search(q,k=4){
+  if(!DOCS.length) return []; if(!IDX) build();
+  const N=DOCS.length,k1=1.4,b=.75,qt=terms(q);
+  return DOCS.map(d=>{let s=0;
+    for(const x of qt){const f=d.tf.get(x); if(!f) continue;
+      const n=IDX.df.get(x), idf=Math.log(1+(N-n+.5)/(n+.5));
+      s+=(x[0]==='w'?1:.35)*idf*f*(k1+1)/(f+k1*(1-b+b*d.t.length/IDX.avg));}
+    return {text:d.text,kind:d.kind,verified:d.verified,lib:d.lib,score:+s.toFixed(3)};})
+   .filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,k);}
+function add(records){let n=0;
+  for(const r of records||[]){ if(!r||!r.text) continue;
+    DOCS.push({text:String(r.text),kind:r.kind||'fact',verified:!!r.verified,lib:r.lib});n++;}
+  IDX=null;return n;}
+g.YNLC_RAG={
+  add, search, size:()=>DOCS.length,
+  addFromAgentExport(o,{verified=false}={}){
+    if(!o||o.schema!=='ycca-neuromem-agent'||!Array.isArray(o.knowledge)) throw new Error('فایل معتبر نیست');
+    return add(o.knowledge.filter(x=>typeof x==='string').map(t=>({text:t,kind:'fact',verified})));},
+  ask(q,{k=4,minScore=8,withModel=true,maxTokens=40}={}){
+    const src=search(q,k), best=src[0];
+    const ok=best&&best.score>=minScore;
+    let candidate=null;
+    if(withModel&&g.YNLC&&g.YNLC.adapter&&g.YNLC.adapter.diagnostics().model){
+      candidate=g.YNLC.adapter.generateCandidate(q,src.map(({text,kind,verified})=>({text,kind,verified})),{maxTokens}).text;}
+    return {answer:ok?best.text:null,sources:src,candidate,
+      note:ok?'پاسخ از رکورد بازیابی‌شده است؛ خروجی مدل (candidate) تأییدنشده است'
+             :'دانشی کافی پیدا نشد؛ حدس نزن'};}
+};
+})(window);
+
+</script>
+  <script>
+(async()=>{
+"use strict";
+const __m={},__req=n=>__m[n];
+/* ===== text.js ===== */
+__m['text.js']=await (async()=>{
+const normalize = value => String(value ?? '').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/\u200c/g,' ').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).toLowerCase();
+const STOP = new Set('و در به از که این را با است برای آن یک هم یا تا بر هر نیز می شد شده شود بود باشد دارد چه چی چیست کیست کجاست کجا کدام چرا چگونه چطور چند کن بگو درباره'.split(' '));
+const tokenize = value => normalize(value).replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+const escapeHTML = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+return {normalize,tokenize,escapeHTML};
+})();
+/* ===== bm25.js ===== */
+__m['bm25.js']=await (async()=>{
+const {tokenize}=__req('text.js');
+function searchBM25(query,documents,{limit=5,k1=1.5,b=.75}={}){
+  const terms=tokenize(query), docs=documents.map(text=>({text,tokens:tokenize(text)}));
+  if(!terms.length||!docs.length)return [];
+  const avg=docs.reduce((s,d)=>s+d.tokens.length,0)/docs.length||1,df=new Map();
+  for(const doc of docs)for(const term of new Set(doc.tokens))df.set(term,(df.get(term)||0)+1);
+  return docs.map(doc=>{let score=0,matched=0;for(const term of new Set(terms)){const tf=doc.tokens.filter(t=>t===term).length;if(!tf)continue;matched++;const idf=Math.log(1+(docs.length-(df.get(term)||0)+.5)/((df.get(term)||0)+.5));score+=idf*(tf*(k1+1))/(tf+k1*(1-b+b*doc.tokens.length/avg));}return {text:doc.text,score,coverage:matched/new Set(terms).size};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,limit);
+}
+
+return {searchBM25};
+})();
+/* ===== safe-calculator.js ===== */
+__m['safe-calculator.js']=await (async()=>{
+const {normalize}=__req('text.js');
+
+// Recursive-descent arithmetic parser. Never uses eval() or Function().
+function calculate(expression){
+  const source=normalize(expression).replace(/[=؟?]/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
+  const tokens=source.match(/\d+(?:\.\d+)?|[()+\-*/^]/g)||[];
+  if(!tokens.length||tokens.join('')!==source)throw new Error('عبارت ریاضی معتبر نیست.');
+  let index=0;
+  const primary=()=>{const token=tokens[index++];if(token==='('){const value=additive();if(tokens[index++]!==')')throw new Error('پرانتز بسته نشده است.');return value;}if(token==='-' )return -unary();if(token==='+')return unary();if(token===undefined||!Number.isFinite(Number(token)))throw new Error('عدد مورد انتظار بود.');return Number(token);};
+  const power=()=>{const base=primary();if(tokens[index]==='^'){index++;return Math.pow(base,power());}return base;};
+  const unary=()=>{if(tokens[index]==='-'){index++;return -unary();}if(tokens[index]==='+'){index++;return unary();}return power();};
+  const multiplicative=()=>{let value=unary();while(tokens[index]==='*'||tokens[index]==='/'){const op=tokens[index++],right=unary();value=op==='*'?value*right:value/right;}return value;};
+  function additive(){let value=multiplicative();while(tokens[index]==='+'||tokens[index]==='-'){const op=tokens[index++],right=multiplicative();value=op==='+'?value+right:value-right;}return value;}
+  const result=additive();if(index!==tokens.length||!Number.isFinite(result))throw new Error('محاسبه نامعتبر یا خارج از محدوده است.');return Number.isInteger(result)?String(result):String(Number(result.toFixed(8)));
+}
+function looksLikeMath(query){const s=normalize(query).replace(/[=؟?]/g,'').replace(/[×÷]/g,'*');return /\d/.test(s)&&/[+\-*/^]/.test(s)&&/^[\d\s.+\-*/^()]+$/.test(s);}
+
+return {calculate,looksLikeMath};
+})();
+/* ===== decision-planner.js ===== */
+__m['decision-planner.js']=await (async()=>{
+const PRIOR={math:{ast:[8,1],retrieval:[1,6],recall:[4,1]},fact:{retrieval:[3,2],recall:[4,1],ast:[1,4]}};
+// Pseudo-counts a strategy starts from. Feedback must ADD to these, never replace them.
+const priorFor=(domain,kind)=>{const p=PRIOR[domain]?.[kind]||[1,1];return {wins:p[0],losses:p[1]};};
+const clamp=x=>Math.max(0,Math.min(1,x));
+function sampleNormal(){const u=Math.random()||1e-9,v=Math.random()||1e-9;return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function planCandidates(domain,candidates,history,{samples=240}={}){
+  const scored=candidates.map(candidate=>{
+    const key=`${domain}:${candidate.kind}`,record=history[key]||priorFor(domain,candidate.kind);
+    const n=record.wins+record.losses,mean=record.wins/n,sd=Math.sqrt(mean*(1-mean)/(n+1));let utility=0;
+    for(let i=0;i<samples;i++){const p=clamp(mean+sd*sampleNormal());utility+=p-.5*(1-p);}
+    return {...candidate,estimatedSuccess:mean,utility:utility/samples,historyKey:key};
+  }).sort((a,b)=>b.utility-a.utility);
+  return scored;
+}
+
+return {PRIOR,priorFor,planCandidates};
+})();
+/* ===== embedding.js ===== */
+__m['embedding.js']=await (async()=>{
+const {normalize,tokenize}=__req('text.js');
+
+// Deterministic lexical feature hashing (not a pretrained semantic language model).
+const DIMENSIONS = 512; // v3: 4x larger hashed space (projection layer = 512x512 = 262k weights)
+function hash(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function embed(text){
+  const vector=new Float32Array(DIMENSIONS);
+  for(const word of tokenize(text)){
+    vector[hash(`w:${word}`)%DIMENSIONS]+=1;
+    const padded=` ${normalize(word)} `;
+    for(let i=0;i<padded.length-2;i++)vector[hash(`c:${padded.slice(i,i+3)}`)%DIMENSIONS]+=.35;
+  }
+  let norm=Math.sqrt(vector.reduce((sum,n)=>sum+n*n,0))||1;
+  for(let i=0;i<vector.length;i++)vector[i]/=norm;
+  return vector;
+}
+function cosine(a,b){let sum=0;for(let i=0;i<DIMENSIONS;i++)sum+=(a[i]||0)*(b[i]||0);return sum}
+function toArray(vector){return Array.from(vector)}
+function fromArray(array){return Float32Array.from(array||[])}
+
+return {DIMENSIONS,embed,cosine,toArray,fromArray};
+})();
+/* ===== optim.js ===== */
+__m['optim.js']=await (async()=>{
+// Small in-house optimisation toolkit (no dependencies).
+// Adam optimiser + seeded RNG so every training run is reproducible.
+
+function mulberry32(seed = 1) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleInPlace(items, rand) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+const yieldToUI = () => new Promise(resolve => (typeof setTimeout === 'function' ? setTimeout(resolve, 0) : resolve()));
+
+// Adam (Kingma & Ba, 2015) with bias correction. Updates `params` in place.
+class Adam {
+  constructor(size, { lr = 0.01, beta1 = 0.9, beta2 = 0.999, eps = 1e-8 } = {}) {
+    this.lr = lr; this.beta1 = beta1; this.beta2 = beta2; this.eps = eps; this.t = 0;
+    this.m = new Float32Array(size); this.v = new Float32Array(size);
+  }
+  step(params, grads) {
+    this.t++;
+    const { beta1, beta2, eps, lr } = this;
+    const c1 = 1 - Math.pow(beta1, this.t), c2 = 1 - Math.pow(beta2, this.t);
+    for (let i = 0; i < params.length; i++) {
+      const g = grads[i];
+      this.m[i] = beta1 * this.m[i] + (1 - beta1) * g;
+      this.v[i] = beta2 * this.v[i] + (1 - beta2) * g * g;
+      params[i] -= lr * (this.m[i] / c1) / (Math.sqrt(this.v[i] / c2) + eps);
+    }
+  }
+}
+
+return {mulberry32,shuffleInPlace,yieldToUI,Adam};
+})();
+/* ===== learned-projection.js ===== */
+__m['learned-projection.js']=await (async()=>{
+// Trainable linear projection on top of the 256-d hashed lexical vector.
+//   z = normalize(W · x),  W starts as the identity => an untrained model behaves exactly like the hash embedding.
+// Trained with a contrastive InfoNCE loss (query vs. its document, other documents in the batch are negatives),
+// Adam, mini-batches, epochs, early stopping on a held-out set, and an L2 pull toward the identity matrix.
+const {DIMENSIONS}=__req('embedding.js');
+const {Adam,mulberry32,shuffleInPlace,yieldToUI}=__req('optim.js');
+
+const identity = n => { const W = new Float32Array(n * n); for (let i = 0; i < n; i++) W[i * n + i] = 1; return W; };
+const nonzero = x => { const idx = []; for (let k = 0; k < x.length; k++) if (x[k] !== 0) idx.push(k); return idx; };
+
+function encodeFloat32(array) {
+  const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function decodeFloat32(text) {
+  const s = atob(text), bytes = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+  return new Float32Array(bytes.buffer);
+}
+
+class LearnedProjection {
+  constructor({ dim = DIMENSIONS, W = null, version = 0, steps = 0 } = {}) {
+    this.dim = dim; this.W = W ? Float32Array.from(W) : identity(dim); this.version = version; this.steps = steps;
+  }
+  get active() { return this.version > 0; }
+  forward(x, W = this.W) {
+    const n = this.dim, nz = nonzero(x), u = new Float64Array(n);
+    for (let i = 0; i < n; i++) { let s = 0; const row = i * n; for (const k of nz) s += W[row + k] * x[k]; u[i] = s; }
+    return { u, nz };
+  }
+  project(x) {
+    const { u } = this.forward(x); let norm = 0; for (const v of u) norm += v * v; norm = Math.sqrt(norm) || 1;
+    const z = new Float32Array(this.dim); for (let i = 0; i < this.dim; i++) z[i] = u[i] / norm; return z;
+  }
+  // InfoNCE over a batch. Q[i] and D[i] are a positive pair; docIds mark identical documents so they are never used as negatives.
+  lossAndGrad(Q, D, docIds, { tau = 0.1, lambda = 0 } = {}) {
+    const n = this.dim, B = Q.length, W = this.W;
+    const fq = Q.map(x => this.forward(x)), fd = D.map(x => this.forward(x));
+    const unit = f => { let norm = 0; for (const v of f.u) norm += v * v; norm = Math.sqrt(norm) || 1; return { z: f.u.map(v => v / norm), norm }; };
+    const uq = fq.map(unit), ud = fd.map(unit);
+    const dQ = uq.map(() => new Float64Array(n)), dD = ud.map(() => new Float64Array(n));
+    let loss = 0;
+    for (let i = 0; i < B; i++) {
+      const logits = new Float64Array(B).fill(-Infinity); let max = -Infinity;
+      for (let j = 0; j < B; j++) {
+        if (j !== i && docIds[i] === docIds[j]) continue;
+        let s = 0; for (let k = 0; k < n; k++) s += uq[i].z[k] * ud[j].z[k];
+        logits[j] = s / tau; if (logits[j] > max) max = logits[j];
+      }
+      let sum = 0; const p = new Float64Array(B);
+      for (let j = 0; j < B; j++) if (logits[j] > -Infinity) { p[j] = Math.exp(logits[j] - max); sum += p[j]; }
+      for (let j = 0; j < B; j++) p[j] /= sum;
+      loss += -Math.log(Math.max(p[i], 1e-12)) / B;
+      for (let j = 0; j < B; j++) {
+        if (logits[j] === -Infinity) continue;
+        const ds = (p[j] - (j === i ? 1 : 0)) / B / tau;
+        for (let k = 0; k < n; k++) { dQ[i][k] += ds * ud[j].z[k]; dD[j][k] += ds * uq[i].z[k]; }
+      }
+    }
+    // Back through the normalisation:  du = (g - (g·z) z) / ||u||,  then dW += du ⊗ x (sparse in x).
+    const grad = new Float32Array(n * n);
+    const back = (g, u, f, x) => {
+      let dot = 0; for (let k = 0; k < n; k++) dot += g[k] * u.z[k];
+      for (let i = 0; i < n; i++) {
+        const du = (g[i] - dot * u.z[i]) / u.norm; if (du === 0) continue;
+        const row = i * n; for (const k of f.nz) grad[row + k] += du * x[k];
+      }
+    };
+    for (let i = 0; i < B; i++) { back(dQ[i], uq[i], fq[i], Q[i]); back(dD[i], ud[i], fd[i], D[i]); }
+    if (lambda) for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
+      const idx = i * n + k, diff = W[idx] - (i === k ? 1 : 0); loss += 0.5 * lambda * diff * diff; grad[idx] += lambda * diff;
+    }
+    return { loss, grad };
+  }
+  // Retrieval quality of queries against a candidate document pool, with the CURRENT weights.
+  evaluate(val, tau = 0.1) {
+    if (!val || !val.queries.length) return null;
+    const docs = val.docs.map(d => this.project(d.vec)), ids = val.docs.map(d => d.id);
+    let rr = 0, hit1 = 0;
+    for (const q of val.queries) {
+      const z = this.project(q.vec); const scores = docs.map(d => { let s = 0; for (let k = 0; k < this.dim; k++) s += z[k] * d[k]; return s; });
+      const target = ids.indexOf(q.doc), ts = scores[target]; let rank = 1;
+      for (let j = 0; j < scores.length; j++) if (j !== target && scores[j] > ts) rank++;
+      rr += 1 / rank; if (rank === 1) hit1++;
+    }
+    const batch = val.queries, loss = this.lossAndGrad(batch.map(q => q.vec), batch.map(q => val.docs[ids.indexOf(q.doc)].vec), batch.map(q => q.doc), { tau }).loss;
+    return { mrr: rr / val.queries.length, recall1: hit1 / val.queries.length, loss, n: val.queries.length, pool: val.docs.length };
+  }
+  // train: array of {q,d,doc} OR a function (epoch, rand) => such an array (fresh augmentations each epoch).
+  async fit(train, val, { epochs = 40, lr = 0.003, batchSize = 16, tau = 0.1, lambda = 0.001, patience = 8, seed = 11, onEpoch } = {}) {
+    const rand = mulberry32(seed), W0 = this.W.slice(), baseline = this.evaluate(val, tau), opt = new Adam(this.dim * this.dim, { lr });
+    let best = { score: Infinity, W: this.W.slice(), epoch: 0 }, bad = 0; const history = []; let ran = 0, steps = 0;
+    for (let epoch = 1; epoch <= epochs; epoch++) {
+      const pairs = shuffleInPlace([...(typeof train === 'function' ? train(epoch, rand) : train)], rand); let trainLoss = 0, batches = 0;
+      for (let s = 0; s + 1 < pairs.length || s === 0; s += batchSize) {
+        const b = pairs.slice(s, s + batchSize); if (b.length < 2) break;
+        const { loss, grad } = this.lossAndGrad(b.map(p => p.q), b.map(p => p.d), b.map(p => p.doc), { tau, lambda });
+        opt.step(this.W, grad); trainLoss += loss; batches++; steps++;
+      }
+      trainLoss /= Math.max(1, batches); const ev = this.evaluate(val, tau);
+      history.push({ epoch, train: trainLoss, val: ev ? ev.loss : NaN }); ran = epoch;
+      const track = ev ? ev.loss : trainLoss;
+      if (track < best.score - 1e-5) { best = { score: track, W: this.W.slice(), epoch }; bad = 0; } else if (++bad >= patience) break;
+      if (onEpoch) onEpoch({ phase: 'embedder', epoch, epochs, train: trainLoss, val: ev ? ev.loss : NaN });
+      if (epoch % 2 === 0) await yieldToUI();
+    }
+    this.W.set(best.W);
+    const after = this.evaluate(val, tau);
+    let drift = 0; for (let i = 0; i < this.W.length; i++) drift += (this.W[i] - W0[i]) ** 2;
+    const report = { epochsRun: ran, bestEpoch: best.epoch, steps, history, baseline, after, drift: Math.sqrt(drift), validated: !!val };
+    // Adopt only with held-out evidence of improvement; otherwise roll back to the weights we started with.
+    const improved = after && baseline && (after.mrr > baseline.mrr + 0.005 || (after.mrr >= baseline.mrr && after.loss < baseline.loss * 0.95));
+    report.adopted = !!improved;
+    report.verdict = !val ? 'پذیرفته نشد: برای اعتبارسنجی حداقل ۱۲ سند/واقعیت لازم است.' : improved ? 'پذیرفته شد: بازیابی روی اسناد کنار گذاشته‌شده بهتر شد.' : 'پذیرفته نشد: بهبود معتبری روی اسناد کنار گذاشته‌شده دیده نشد؛ وزن‌ها برگشت داده شدند.';
+    if (report.adopted) { this.version++; this.steps += steps; } else this.W.set(W0);
+    return report;
+  }
+  toJSON() { return { dim: this.dim, version: this.version, steps: this.steps, W: this.version > 0 ? encodeFloat32(this.W) : null }; }
+  static fromJSON(state) { if (!state || (state.dim || 256) !== DIMENSIONS) return new LearnedProjection(); /* old 256-d weights cannot be reused */ return new LearnedProjection({ dim: state.dim, version: state.version || 0, steps: state.steps || 0, W: state.W ? decodeFloat32(state.W) : null }); }
+  reset() { this.W = identity(this.dim); this.version = 0; this.steps = 0; }
+}
+
+return {encodeFloat32,decodeFloat32,LearnedProjection};
+})();
+/* ===== metrics.js ===== */
+__m['metrics.js']=await (async()=>{
+// Evaluation metrics for probabilistic predictions.
+const EPS = 1e-12;
+function binaryMetrics(probs, labels, bins = 10) {
+  const n = probs.length;
+  if (!n) return { n: 0, logLoss: NaN, brier: NaN, accuracy: NaN, ece: NaN };
+  let logLoss = 0, brier = 0, correct = 0;
+  const bucket = Array.from({ length: bins }, () => ({ count: 0, conf: 0, hit: 0 }));
+  for (let i = 0; i < n; i++) {
+    const p = Math.min(1 - EPS, Math.max(EPS, probs[i])), y = labels[i];
+    logLoss += -(y * Math.log(p) + (1 - y) * Math.log(1 - p));
+    brier += (p - y) ** 2;
+    if ((p >= 0.5 ? 1 : 0) === y) correct++;
+    const b = bucket[Math.min(bins - 1, Math.floor(p * bins))];
+    b.count++; b.conf += p; b.hit += y;
+  }
+  // Expected Calibration Error: weighted gap between stated confidence and observed accuracy.
+  let ece = 0;
+  for (const b of bucket) if (b.count) ece += (b.count / n) * Math.abs(b.conf / b.count - b.hit / b.count);
+  return { n, logLoss: logLoss / n, brier: brier / n, accuracy: correct / n, ece };
+}
+
+return {binaryMetrics};
+})();
+/* ===== calibrator.js ===== */
+__m['calibrator.js']=await (async()=>{
+// Learned confidence calibrator: logistic regression trained with mini-batch Adam.
+// It replaces the hand-written confidence formula ONLY when it beats that formula on held-out data.
+const {Adam,mulberry32,shuffleInPlace,yieldToUI}=__req('optim.js');
+const {binaryMetrics}=__req('metrics.js');
+
+const FEATURE_NAMES = ['raw_confidence', 'strategy_success', 'is_retrieval', 'is_recall', 'is_ast', 'is_math_domain'];
+const featureVector = (candidate, domain) => [
+  candidate.confidence, candidate.estimatedSuccess,
+  candidate.kind === 'retrieval' ? 1 : 0, candidate.kind === 'recall' ? 1 : 0, candidate.kind === 'ast' ? 1 : 0,
+  domain === 'math' ? 1 : 0
+];
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+const MIN_SAMPLES = 20, MIN_PER_CLASS = 4, MIN_FOR_VALIDATION = 30;
+
+// Binary cross-entropy + L2 on weights. Returns loss and analytic gradients (used by the gradient-check test).
+function bceLossAndGrad(X, y, w, b, l2 = 0) {
+  const n = X.length, gw = new Float64Array(w.length);
+  let gb = 0, loss = 0;
+  for (let i = 0; i < n; i++) {
+    let z = b; for (let j = 0; j < w.length; j++) z += w[j] * X[i][j];
+    const p = sigmoid(z), err = p - y[i];
+    loss += -(y[i] * Math.log(Math.max(p, 1e-12)) + (1 - y[i]) * Math.log(Math.max(1 - p, 1e-12)));
+    for (let j = 0; j < w.length; j++) gw[j] += err * X[i][j] / n;
+    gb += err / n;
+  }
+  loss /= n;
+  for (let j = 0; j < w.length; j++) { loss += 0.5 * l2 * w[j] * w[j]; gw[j] += l2 * w[j]; }
+  return { loss, gw, gb };
+}
+
+class LogisticCalibrator {
+  constructor(state = {}) {
+    const d = FEATURE_NAMES.length;
+    this.w = Array.from(state.w || new Array(d).fill(0));
+    this.b = state.b ?? 0;
+    this.mean = state.mean || new Array(d).fill(0);
+    this.std = state.std || new Array(d).fill(1);
+    this.adopted = !!state.adopted;
+    this.samples = state.samples || 0;
+    this.epochs = state.epochs || 0;
+  }
+  standardize(x) { return x.map((v, j) => (v - this.mean[j]) / this.std[j]); }
+  predict(x) { const s = this.standardize(x); let z = this.b; for (let j = 0; j < s.length; j++) z += this.w[j] * s[j]; return sigmoid(z); }
+  toJSON() { return { w: this.w, b: this.b, mean: this.mean, std: this.std, adopted: this.adopted, samples: this.samples, epochs: this.epochs }; }
+  reset() { Object.assign(this, new LogisticCalibrator()); }
+
+  // examples: [{x:number[], y:0|1, h:number}] where h is the heuristic confidence shown at the time.
+  async fit(examples, { epochs = 150, lr = 0.05, batchSize = 16, l2 = 0.01, patience = 25, seed = 7, onEpoch } = {}) {
+    const n = examples.length, pos = examples.filter(e => e.y === 1).length, neg = n - pos;
+    if (n < MIN_SAMPLES || pos < MIN_PER_CLASS || neg < MIN_PER_CLASS)
+      return { skipped: true, reason: `داده بازخورد کافی نیست (حداقل ${MIN_SAMPLES} نمونه و ${MIN_PER_CLASS} نمونه از هر کلاس لازم است؛ اکنون ${n} نمونه: ${pos} درست، ${neg} غلط).` };
+    const rand = mulberry32(seed), data = shuffleInPlace([...examples], rand);
+    const nVal = n >= MIN_FOR_VALIDATION ? Math.max(6, Math.round(n * 0.2)) : 0;
+    const val = data.slice(0, nVal), train = data.slice(nVal);
+    const d = FEATURE_NAMES.length, mean = new Array(d).fill(0), std = new Array(d).fill(0);
+    for (const e of train) e.x.forEach((v, j) => (mean[j] += v / train.length));
+    for (const e of train) e.x.forEach((v, j) => (std[j] += (v - mean[j]) ** 2 / train.length));
+    for (let j = 0; j < d; j++) std[j] = Math.sqrt(std[j]) < 1e-6 ? 1 : Math.sqrt(std[j]);
+    const prep = list => ({ X: list.map(e => e.x.map((v, j) => (v - mean[j]) / std[j])), y: list.map(e => e.y) });
+    const T = prep(train), V = prep(val);
+    const params = new Float64Array(d + 1), opt = new Adam(d + 1, { lr });
+    const evalLoss = (S, off = 0) => (S.X.length ? bceLossAndGrad(S.X, S.y, params.subarray(0, d), params[d], 0).loss : NaN);
+    const history = []; let best = { loss: Infinity, params: params.slice(), epoch: 0 }, bad = 0, ran = 0;
+    for (let epoch = 1; epoch <= epochs; epoch++) {
+      const order = shuffleInPlace(train.map((_, i) => i), rand);
+      for (let s = 0; s < order.length; s += batchSize) {
+        const idx = order.slice(s, s + batchSize);
+        const { gw, gb } = bceLossAndGrad(idx.map(i => T.X[i]), idx.map(i => T.y[i]), params.subarray(0, d), params[d], l2);
+        const grads = new Float64Array(d + 1); grads.set(gw); grads[d] = gb;
+        opt.step(params, grads);
+      }
+      const trainLoss = evalLoss(T), valLoss = nVal ? evalLoss(V) : NaN, track = nVal ? valLoss : trainLoss;
+      history.push({ epoch, train: trainLoss, val: valLoss }); ran = epoch;
+      if (track < best.loss - 1e-5) { best = { loss: track, params: params.slice(), epoch }; bad = 0; } else if (++bad >= patience) break;
+      if (onEpoch) onEpoch({ phase: 'calibrator', epoch, epochs, train: trainLoss, val: valLoss });
+      if (epoch % 10 === 0) await yieldToUI();
+    }
+    params.set(best.params);
+    const heurProbs = list => list.map(e => e.h ?? e.x[0]);
+    let report = { skipped: false, n, nTrain: train.length, nVal, epochsRun: ran, bestEpoch: best.epoch, history, validated: nVal > 0 };
+    const candidate = new LogisticCalibrator({ w: Array.from(params.subarray(0, d)), b: params[d], mean, std, samples: n, epochs: ran });
+    const evalOn = list => ({
+      heuristic: binaryMetrics(heurProbs(list), list.map(e => e.y)),
+      learned: binaryMetrics(list.map(e => candidate.predict(e.x)), list.map(e => e.y))
+    });
+    if (nVal) {
+      report.heldOut = evalOn(val);
+      candidate.adopted = report.heldOut.learned.logLoss < report.heldOut.heuristic.logLoss;
+      report.verdict = candidate.adopted ? 'پذیرفته شد: روی داده کنار گذاشته‌شده بهتر از فرمول دست‌ساز است.' : 'پذیرفته نشد: روی داده کنار گذاشته‌شده از فرمول دست‌ساز بهتر نبود.';
+    } else {
+      report.trainSet = evalOn(train); candidate.adopted = false;
+      report.verdict = 'پذیرفته نشد: برای اعتبارسنجی معتبر حداقل ۳۰ نمونه بازخورد لازم است.';
+    }
+    report.weights = FEATURE_NAMES.map((name, j) => ({ name, w: candidate.w[j] }));
+    return { skipped: false, calibrator: candidate, report };
+  }
+}
+
+return {FEATURE_NAMES,featureVector,bceLossAndGrad,LogisticCalibrator};
+})();
+/* ===== generator.js ===== */
+__m['generator.js']=await (async()=>{
+// Character-level neural language model (Bengio-style MLP), trained from scratch with analytic gradients + Adam.
+//   ctx(32 chars) -> embeddings(24) -> concat(768) -> tanh(H=160) -> softmax(vocab). Generation = temperature/top-k sampling.
+const {Adam,mulberry32,shuffleInPlace,yieldToUI}=__req('optim.js');
+const {encodeFloat32,decodeFloat32}=__req('learned-projection.js');
+const GEN = { C: 32, E: 24, H: 160 };
+class CharLM {
+  constructor(s = {}) {
+    Object.assign(this, GEN); const { C, E, H } = this;
+    this.chars = s.chars || []; this.V = this.chars.length + 1; this.idx = new Map(this.chars.map((c, i) => [c, i + 1]));
+    this.oW1 = this.V * E; this.ob1 = this.oW1 + C * E * H; this.oW2 = this.ob1 + H; this.ob2 = this.oW2 + H * this.V;
+    this.P = s.P ? decodeFloat32(s.P) : this._init(); this.trained = !!s.trained; this.steps = s.steps || 0; this.report = s.report || null;
+  }
+  _init() {
+    const { C, E, H, V } = this, P = new Float32Array(this.ob2 + V), r = mulberry32(5);
+    for (let i = 0; i < P.length; i++) P[i] = (r() - .5) * 2 * (i < this.oW1 ? .3 : i < this.ob1 ? Math.sqrt(3 / (C * E)) : i < this.oW2 ? 0 : i < this.ob2 ? Math.sqrt(3 / H) : 0);
+    return P;
+  }
+  get params() { return this.P.length; }
+  ids(text) { return [...text].map(c => this.idx.get(c) || 0); }
+  fwd(ctx) {
+    const { C, E, H, V, P } = this, x = new Float32Array(C * E), h = new Float32Array(H), z = new Float32Array(V);
+    for (let c = 0; c < C; c++) for (let e = 0; e < E; e++) x[c * E + e] = P[ctx[c] * E + e];
+    for (let j = 0; j < H; j++) h[j] = P[this.ob1 + j];
+    for (let i = 0; i < C * E; i++) { const xi = x[i], o = this.oW1 + i * H; for (let j = 0; j < H; j++) h[j] += xi * P[o + j]; }
+    for (let j = 0; j < H; j++) h[j] = Math.tanh(h[j]);
+    for (let v = 0; v < V; v++) z[v] = P[this.ob2 + v];
+    for (let j = 0; j < H; j++) { const hj = h[j], o = this.oW2 + j * V; for (let v = 0; v < V; v++) z[v] += hj * P[o + v]; }
+    return { x, h, z };
+  }
+  // S = [{c: ctx ids, t: target id}] -> mean cross-entropy and its analytic gradient over every parameter.
+  lossGrad(S) {
+    const { C, E, H, V, P } = this, g = new Float32Array(P.length); let loss = 0;
+    for (const { c, t } of S) {
+      const { x, h, z } = this.fwd(c); let m = -Infinity; for (const v of z) if (v > m) m = v;
+      const p = new Float32Array(V); let s = 0; for (let v = 0; v < V; v++) { p[v] = Math.exp(z[v] - m); s += p[v]; }
+      for (let v = 0; v < V; v++) p[v] /= s; loss -= Math.log(Math.max(p[t], 1e-12)); p[t] -= 1;
+      for (let v = 0; v < V; v++) g[this.ob2 + v] += p[v];
+      const dh = new Float32Array(H);
+      for (let j = 0; j < H; j++) { const o = this.oW2 + j * V; let a = 0; for (let v = 0; v < V; v++) { g[o + v] += h[j] * p[v]; a += P[o + v] * p[v]; } dh[j] = a * (1 - h[j] * h[j]); g[this.ob1 + j] += dh[j]; }
+      for (let i = 0; i < C * E; i++) { const o = this.oW1 + i * H; let a = 0; for (let j = 0; j < H; j++) { g[o + j] += x[i] * dh[j]; a += P[o + j] * dh[j]; } g[c[(i / E) | 0] * E + (i % E)] += a; }
+    }
+    for (let i = 0; i < g.length; i++) g[i] /= S.length; return { loss: loss / S.length, g };
+  }
+  samples(text) { const ids = this.ids(text); return ids.map((t, i) => ({ c: Array.from({ length: this.C }, (_, k) => ids[i - this.C + k] ?? 0), t })); }
+  evalLoss(text, cap = 1500) { const S = this.samples(text), step = Math.max(1, Math.floor(S.length / cap)), sub = S.filter((_, i) => i % step === 0); return sub.length ? this.lossGrad(sub).loss : NaN; }
+  // Train a NEW model on `text` (vocabulary = characters of the corpus). Last ~10% of lines are held out for perplexity.
+  static async train(text, { epochs = 12, lr = 0.004, batchSize = 32, maxSteps = 120, seed = 3, onEpoch } = {}) {
+    const lines = text.split('\n'), nVal = lines.length >= 40 ? Math.round(lines.length * .1) : 0, valText = lines.slice(lines.length - nVal).join('\n'), trText = lines.slice(0, lines.length - nVal).join('\n') + '\n';
+    const lm = new CharLM({ chars: [...new Set(text)].filter(c => c !== '\0').sort() }), rand = mulberry32(seed), opt = new Adam(lm.P.length, { lr }), S = lm.samples(trText), hist = []; let steps = 0;
+    for (let ep = 1; ep <= epochs; ep++) {
+      const order = shuffleInPlace(S.map((_, i) => i), rand); let tl = 0, nb = 0;
+      for (let s = 0; s + batchSize <= order.length && nb < maxSteps; s += batchSize, nb++) { const { loss, g } = lm.lossGrad(order.slice(s, s + batchSize).map(i => S[i])); opt.step(lm.P, g); tl += loss; steps++; if (nb % 20 === 19) await yieldToUI(); }
+      const val = nVal ? lm.evalLoss(valText) : NaN; hist.push({ epoch: ep, train: tl / Math.max(1, nb), val });
+      if (onEpoch) onEpoch({ phase: 'generator', epoch: ep, epochs, train: tl / Math.max(1, nb), val }); await yieldToUI();
+    }
+    lm.trained = true; lm.steps = steps; const last = hist.at(-1);
+    lm.report = { params: lm.P.length, vocab: lm.V, chars: text.length, steps, epochs, history: hist, trainPpl: Math.exp(last.train), valPpl: Number.isFinite(last.val) ? Math.exp(last.val) : null, uniformPpl: lm.V - 1 };
+    return lm;
+  }
+  gen(prompt, { max = 160, temp = .6, topK = 6, seed = Date.now() } = {}) {
+    const r = mulberry32(seed), ids = this.ids(prompt), ctx = Array.from({ length: this.C }, (_, k) => ids[ids.length - this.C + k] ?? 0), out = [];
+    for (let n = 0; n < max; n++) {
+      const { z } = this.fwd(ctx), ord = [...z.keys()].filter(v => v > 0).sort((a, b) => z[b] - z[a]).slice(0, topK); if (!ord.length) break;
+      const w = ord.map(v => Math.exp((z[v] - z[ord[0]]) / temp)); let u = r() * w.reduce((a, b) => a + b), pick = ord[0];
+      for (let q = 0; q < ord.length; q++) { u -= w[q]; if (u <= 0) { pick = ord[q]; break; } }
+      const ch = this.chars[pick - 1]; if (ch === '\n') break; out.push(ch); ctx.shift(); ctx.push(pick);
+    }
+    return out.join('');
+  }
+  // v5 RAG decoding ("neural cache"): the mixture p = (1-λ)·p_LM + λ·onehot(next char of the retrieved document) keeps the output faithful
+  // to the evidence; the LM supplies termination/format. temp<=0 => greedy.
+  genCopy(prompt, doc, { lambda = .85, max = 240, temp = 0, seed = 1 } = {}) {
+    const r = mulberry32(seed), ids = this.ids(prompt), ctx = Array.from({ length: this.C }, (_, k) => ids[ids.length - this.C + k] ?? 0), D = [...doc], out = []; let pos = 0;
+    for (let n = 0; n < max; n++) {
+      const { z } = this.fwd(ctx), t = temp > 0 ? temp : 1, p = new Float64Array(this.V); let m = -Infinity, s = 0;
+      for (let v = 1; v < this.V; v++) if (z[v] > m) m = z[v];
+      for (let v = 1; v < this.V; v++) { p[v] = Math.exp((z[v] - m) / t); s += p[v]; }
+      for (let v = 1; v < this.V; v++) p[v] = (p[v] / s) * (1 - lambda);
+      const cand = pos < D.length ? D[pos] : '\n', ci = this.idx.get(cand); if (ci) p[ci] += lambda;
+      let pick = 1; if (temp > 0) { let u = r(); for (let v = 1; v < this.V; v++) { u -= p[v]; if (u <= 0) { pick = v; break; } } } else for (let v = 2; v < this.V; v++) if (p[v] > p[pick]) pick = v;
+      const ch = this.chars[pick - 1]; if (ch === '\n') break; out.push(ch); ctx.shift(); ctx.push(pick);
+      if (ch === cand) pos++; else { const tail = out.slice(-3).join(''), at = tail.length === 3 ? D.join('').indexOf(tail) : -1; if (at >= 0) pos = at + 3; }
+    }
+    return out.join('');
+  }
+  toJSON() { return { chars: this.chars, P: this.trained ? encodeFloat32(this.P) : null, trained: this.trained, steps: this.steps, report: this.report ? { ...this.report, history: this.report.history.slice(-60) } : null }; }
+}
+
+return {GEN,CharLM};
+})();
+/* ===== learning.js ===== */
+__m['learning.js']=await (async()=>{
+// Container for everything that is learned with gradients plus the logs it is learned from.
+const {LearnedProjection}=__req('learned-projection.js');
+const {LogisticCalibrator}=__req('calibrator.js');
+const {CharLM}=__req('generator.js');
+
+const MAX_CALIB = 2000, MAX_PAIRS = 1000;
+class LearningState {
+  constructor(state = {}) {
+    this.projection = LearnedProjection.fromJSON(state.projection);
+    this.calibrator = new LogisticCalibrator(state.calibrator || {});
+    this.lm = new CharLM(state.lm || {});
+    this.calibLog = Array.isArray(state.calibLog) ? state.calibLog : [];
+    this.pairLog = Array.isArray(state.pairLog) ? state.pairLog : [];
+    this.lastReport = state.lastReport || null;
+  }
+  addCalibration(x, y, h) { if (!Array.isArray(x)) return; this.calibLog.push({ x, y: y ? 1 : 0, h }); if (this.calibLog.length > MAX_CALIB) this.calibLog.shift(); }
+  addPair(q, d) {
+    q = String(q || '').trim(); d = String(d || '').trim(); if (!q || !d || q === d) return;
+    if (this.pairLog.some(p => p.q === q && p.d === d)) return;
+    this.pairLog.push({ q, d }); if (this.pairLog.length > MAX_PAIRS) this.pairLog.shift();
+  }
+  resetWeights() { this.projection.reset(); this.calibrator.reset(); this.lm = new CharLM(); this.lastReport = null; }
+  toJSON() { return { projection: this.projection.toJSON(), calibrator: this.calibrator.toJSON(), lm: this.lm.toJSON(), calibLog: this.calibLog, pairLog: this.pairLog, lastReport: this.lastReport }; }
+}
+
+return {LearningState};
+})();
+/* ===== retrieve.js ===== */
+__m['retrieve.js']=await (async()=>{
+// v5 hybrid retrieval: BM25 + dense (hash cosine, blended with the trained projection when active), fused with Reciprocal Rank Fusion.
+const {embed,cosine}=__req('embedding.js');
+const {searchBM25}=__req('bm25.js');
+function fuse(bmIdx, dense, k = 60) {
+  const order = dense.map((_, i) => i).sort((a, b) => dense[b] - dense[a]), rank = new Array(dense.length);
+  order.forEach((j, r) => (rank[j] = r)); const f = dense.map((_, j) => 1 / (k + rank[j] + 1));
+  bmIdx.forEach((j, r) => { if (j >= 0) f[j] += 1 / (k + r + 1); }); return f;
+}
+function hybridRetrieve(query, docs, { proj = null, vecs = null, zs = null, limit = 3 } = {}) {
+  if (!docs.length) return [];
+  const V = vecs || docs.map(embed), qv = embed(query), on = proj && proj.active, Z = on ? (zs || V.map(v => proj.project(v))) : null, qz = on ? proj.project(qv) : null;
+  const dense = V.map((v, j) => (on ? .5 * cosine(qv, v) + .5 * cosine(qz, Z[j]) : cosine(qv, v)));
+  const fused = fuse(searchBM25(query, docs, { limit: 20 }).map(h => docs.indexOf(h.text)), dense);
+  return fused.map((s, j) => j).sort((a, b) => fused[b] - fused[a]).slice(0, limit).map(j => ({ text: docs[j], score: fused[j], dense: dense[j] }));
+}
+
+return {fuse,hybridRetrieve};
+})();
+/* ===== cognitive-agent.js ===== */
+__m['cognitive-agent.js']=await (async()=>{
+const {tokenize}=__req('text.js');
+const {searchBM25}=__req('bm25.js');
+const {calculate,looksLikeMath}=__req('safe-calculator.js');
+const {planCandidates,priorFor}=__req('decision-planner.js');
+const {LearningState}=__req('learning.js');
+const {hybridRetrieve}=__req('retrieve.js');
+const {featureVector}=__req('calibrator.js');
+
+const DEFAULT_KNOWLEDGE=[
+ 'پایتخت ایران تهران است','پایتخت فرانسه پاریس است','پایتخت ژاپن توکیو است','بلندترین قله ایران دماوند است',
+ 'حافظه رویدادی تجربه‌های مشخص را همراه با زمینه و زمان نگه می‌دارد','تثبیت حافظه می‌تواند تجربه‌های تکرارشونده را به دانش فشرده‌تر تبدیل کند',
+ 'فراشناخت شامل پایش و ارزیابی میزان اطمینان در تصمیم‌گیری است','آب در فشار استاندارد در حدود صد درجه سانتی‌گراد می‌جوشد',
+ 'نویسنده شاهنامه فردوسی است','بزرگ‌ترین سیاره منظومه شمسی مشتری است','ابن‌سینا نویسنده کتاب قانون در طب است'
+];
+const fmt=x=>Number(x).toFixed(2);
+class CognitiveAgent {
+  constructor({memory,knowledge=DEFAULT_KNOWLEDGE,history={},threshold=.55,learning=new LearningState()}){this.memory=memory;this.knowledge=[...knowledge];this.history=history;this.threshold=threshold;this.learning=learning;this.memory.setProjection(this.learning.projection);}
+  addKnowledge(text){const clean=String(text).trim();if(clean&&!this.knowledge.includes(clean))this.knowledge.push(clean);return this.knowledge.length;}
+  answer(query){
+    const start=performance.now(),trace=[],tokens=tokenize(query),math=looksLikeMath(query),domain=math?'math':'fact';
+    trace.push(['M1 · ادراک',`دامنه ${math?'ریاضی':'دانش/حافظه'}؛ ${tokens.length} واژه کلیدی استخراج شد.`]);
+    trace.push(['M2–M3 · توجه و حافظه کاری',`${this.memory.working.length}/7 مورد در حافظه کاری نگهداری می‌شود.`]);
+    const candidates=[];
+    const recalled=this.memory.recall(query,3);
+    const bestRecall=recalled[0];
+    if(bestRecall&&bestRecall.score>=.42)candidates.push({kind:'recall',answer:bestRecall.item.text,confidence:Math.min(.94,bestRecall.score),source:'memory',detail:bestRecall});
+    trace.push(['M4 · حافظه رویدادی/معنایی',bestRecall?`نزدیک‌ترین مورد: «${bestRecall.item.text.slice(0,100)}»؛ امتیاز ${fmt(bestRecall.score)}.`:'مورد مرتبطی در حافظه شخصی پیدا نشد.']);
+    if(math){try{candidates.push({kind:'ast',answer:calculate(query),confidence:.98,source:'calculator'});}catch(error){trace.push(['M7 · محاسبه امن',error.message]);}}
+    const hits=searchBM25(query,this.knowledge,{limit:3});
+    if(hits[0]){const top=hits[0],margin=hits[1]?(top.score-hits[1].score)/Math.max(top.score,1e-9):1;const confidence=Math.min(.91,top.coverage*(.55+.35*Math.min(1,margin)));if(confidence>=.12)candidates.push({kind:'retrieval',answer:top.text,confidence,source:'knowledge',detail:top});}
+    trace.push(['M5 · حافظه معنایی و BM25',hits[0]?`بهترین سند: «${hits[0].text}»؛ پوشش واژگانی ${(hits[0].coverage*100).toFixed(0)}٪.`:'سند قابل‌بازیابی پیدا نشد.']);
+    trace.push(['M6 · مسیریابی رویه‌ای',math?'مسیر محاسبه امن AST در اولویت است؛ بازیابی به‌عنوان شاهد مکمل بررسی می‌شود.':'مسیر حافظه و بازیابی دانش برای پرسش انتخاب شد.']);
+    if(!candidates.length){trace.push(['M8–M10 · پیش‌بینی و برنامه‌ریزی','هیچ نامزد پاسخ معتبری وجود ندارد؛ عامل از پاسخ‌سازی خودداری می‌کند.']);return {answer:null,confidence:0,kind:'abstain',domain,trace,elapsed:performance.now()-start};}
+    const ranked=planCandidates(domain,candidates,this.history);
+    const chosen=ranked[0];
+    trace.push(['M8–M10 · مدل جهان و برنامه‌ریزی',ranked.map(x=>`${x.kind}: برآورد موفقیت ${fmt(x.estimatedSuccess)}؛ سودمندی ${fmt(x.utility)}`).join(' · ')]);
+    const features=featureVector(chosen,domain),heuristic=Math.min(chosen.confidence,Math.max(.05,chosen.estimatedSuccess*.65+chosen.confidence*.35));
+    const calibrated=this.learning.calibrator.adopted;
+    const confidence=calibrated?this.learning.calibrator.predict(features):heuristic;
+    const abstain=confidence<this.threshold;
+    trace.push(['M11 · کنترل اجرایی',abstain?`اطمینان ${fmt(confidence)} کمتر از آستانه ${fmt(this.threshold)} است؛ پاسخ متوقف شد.`:`پاسخ با اطمینان ${fmt(confidence)} از آستانه عبور کرد.`]);
+    trace.push(['M7 · راهبرد پاسخ',`راهبرد منتخب: ${chosen.kind}${abstain?'؛ عدم پاسخ':''}.`]);
+    trace.push(['M12 · فراشناخت',calibrated?`اطمینان ${(confidence*100).toFixed(0)}٪ از کالیبراتور یادگرفته‌شده (فرمول دست‌ساز: ${(heuristic*100).toFixed(0)}٪).`:`اطمینان تخمینی ${(confidence*100).toFixed(0)}٪؛ این امتیاز کالیبراسیون علمی تضمین‌شده نیست.`]);
+    return {answer:abstain?null:chosen.answer,confidence,kind:chosen.kind,domain,query,features,heuristic,trace,elapsed:performance.now()-start,candidates:ranked};
+  }
+  // v5 RAG generation: hybrid retrieval (BM25 + dense, RRF) picks the evidence, the char-LM decodes with a copy cache over it.
+  // Without a trained LM the evidence itself is returned (extractive). Output is always tied to a stored fact.
+  generate(query,opts={}){
+    const top=hybridRetrieve(String(query).trim(),this.knowledge,{proj:this.learning.projection,limit:1})[0];
+    if(!top||top.dense<.2)return {text:null,reason:'مدرک مرتبطی در دانش پیدا نشد؛ مدل از تولید خودداری کرد.'};
+    const lm=this.learning.lm;
+    if(!lm.trained)return {text:top.text,doc:top.text,grounded:true,note:'استخراجی: مدل مولد آموزش ندیده است؛ متن سند بازیابی‌شده'};
+    return {text:lm.genCopy(`س: ${String(query).trim()}\nج:`,top.text,opts).trim(),doc:top.text,grounded:true,note:'RAG: بازیابی ترکیبی + رمزگشایی با کپی از سند'};
+  }
+  recordFeedback(result,correct){
+    if(!result||!result.kind||result.kind==='abstain')return;
+    const key=`${result.domain}:${result.kind}`;
+    this.history[key]??=priorFor(result.domain,result.kind); // start from the prior pseudo-counts, do not discard them
+    this.history[key][correct?'wins':'losses']++;
+    this.learning.addCalibration(result.features,correct,result.heuristic);
+    const before=this.learning.pairLog.length;
+    if(correct&&result.kind!=='ast'&&result.answer&&result.query)this.learning.addPair(result.query,result.answer);
+    this.lastFb={key,correct,calibLen:this.learning.calibLog.length,pair:this.learning.pairLog.length>before?this.learning.pairLog.at(-1):null};
+  }
+  // v4 editing tools: remove a fact (+ its training pairs and identical memories), undo the last feedback, bulk-add.
+  removeKnowledge(i){
+    const fact=this.knowledge[i];if(fact===undefined)return false;this.knowledge.splice(i,1);
+    this.learning.pairLog=this.learning.pairLog.filter(p=>p.d!==fact);
+    this.memory.episodic=this.memory.episodic.filter(m=>m.text!==fact);this.memory.working=this.memory.working.filter(m=>m.text!==fact);return true;
+  }
+  removePair(i){return this.learning.pairLog.splice(i,1).length>0;}
+  undoFeedback(memId=null){
+    const f=this.lastFb;if(!f)return false;const rec=this.history[f.key];
+    if(rec&&rec[f.correct?'wins':'losses']>0)rec[f.correct?'wins':'losses']--;
+    if(this.learning.calibLog.length===f.calibLen)this.learning.calibLog.pop();
+    if(f.pair){const k=this.learning.pairLog.findIndex(p=>p.q===f.pair.q&&p.d===f.pair.d);if(k>=0)this.learning.pairLog.splice(k,1);}
+    if(memId!=null){this.memory.episodic=this.memory.episodic.filter(m=>m.id!==memId);this.memory.working=this.memory.working.filter(m=>m.id!==memId);}
+    this.lastFb=null;return true;
+  }
+  // Each line: "fact"  or  "question => fact" (the second form also adds a supervised training pair).
+  bulkAdd(text){let facts=0,pairs=0;for(const raw of String(text).split('\n')){const line=raw.trim();if(!line)continue;const [a,b]=line.split('=>').map(x=>x.trim());
+    if(b){this.addKnowledge(b);this.learning.addPair(a,b);pairs++;}else this.addKnowledge(a);facts++;}return {facts,pairs};}
+  // User correction: becomes knowledge, an episodic memory (importance 1) and a supervised (query -> fact) training pair.
+  teach(query,correction){
+    const q=String(query||'').trim(),c=String(correction||'').trim();if(!q||!c)return false;
+    const fact=`${q} ${c}`;this.addKnowledge(fact);this.memory.encode(fact,1,'user-correction');this.learning.addPair(q,fact);return true;
+  }
+}
+
+return {DEFAULT_KNOWLEDGE,CognitiveAgent};
+})();
+/* ===== memory-store.js ===== */
+__m['memory-store.js']=await (async()=>{
+const {embed,cosine,toArray,fromArray,DIMENSIONS}=__req('embedding.js');
+const vecOf=x=>{const v=fromArray(x.vector);return v.length===DIMENSIONS?v:embed(x.text);}; // re-embed records saved with the old 256-d hasher
+const {tokenize}=__req('text.js');
+
+const MAX_WORKING=7, MAX_EPISODIC=500, MAX_SEMANTIC=300, MAX_MEMBERS=8;
+const keywords = texts => {
+  const counts=new Map();
+  for(const text of texts)for(const word of tokenize(text).filter(x=>x.length>2))counts.set(word,(counts.get(word)||0)+1);
+  return [...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([word])=>word);
+};
+const normalizeVector = values => {const v=Float32Array.from(values);let n=Math.sqrt(v.reduce((s,x)=>s+x*x,0))||1;for(let i=0;i<v.length;i++)v[i]/=n;return v};
+// A semantic concept is shown by ONE representative sentence (the member closest to the cluster centroid),
+// not by an ever-growing concatenation. The other member texts are kept (bounded) in `members`.
+const refineMembers = (texts, centroid) => {
+  const unique=[...new Set(texts.map(t=>String(t).trim()).filter(Boolean))];
+  const scored=unique.map(text=>({text,score:cosine(embed(text),centroid)})).sort((a,b)=>b.score-a.score);
+  return {text:scored[0]?.text||'',members:scored.slice(0,MAX_MEMBERS).map(x=>x.text)};
+};
+
+class MemoryStore {
+  constructor(state={}){
+    this.day=Number.isInteger(state.day)?state.day:0;this.nextId=Number.isInteger(state.nextId)?state.nextId:1;
+    this.projection=null;this.zcache=new WeakMap();
+    this.episodic=(state.episodic||[]).map(x=>({...x,vector:vecOf(x)}));
+    this.semantic=(state.semantic||[]).map(x=>{
+      const item={...x,vector:vecOf(x)};
+      if(!Array.isArray(item.members)){ // migrate old "a · b · c" concatenated text
+        const parts=String(item.text||'').split(' · ');
+        Object.assign(item,refineMembers(parts,item.vector));
+      }
+      return item;
+    });
+    this.working=this.episodic.slice(-MAX_WORKING);
+  }
+  setProjection(projection){this.projection=projection;this.zcache=new WeakMap();}
+  _z(item,projection){const hit=this.zcache.get(item);if(hit&&hit.v===projection.version)return hit.z;const z=projection.project(item.vector);this.zcache.set(item,{v:projection.version,z});return z;}
+  encode(text,importance=.5,source='user'){
+    const item={id:this.nextId++,text:String(text).trim(),vector:embed(text),importance:Math.max(0,Math.min(1,Number(importance)||0)),strength:1,createdAt:Date.now(),day:this.day,source};
+    this.episodic.push(item);this.working.push(item);
+    if(this.working.length>MAX_WORKING)this.working.shift();
+    if(this.episodic.length>MAX_EPISODIC)this.episodic.splice(0,this.episodic.length-MAX_EPISODIC);
+    return item;
+  }
+  // Similarity = hashed cosine, blended 50/50 with the learned-projection cosine once a trained projection has been adopted.
+  recall(query,limit=5){
+    const q=embed(query),proj=this.projection&&this.projection.active?this.projection:null,qz=proj?proj.project(q):null;
+    const similarity=item=>{const h=cosine(q,item.vector);return proj?.5*h+.5*cosine(qz,this._z(item,proj)):h;};
+    const candidates=[...this.episodic.map(item=>({item,type:'episodic'})),...this.semantic.map(item=>({item,type:'semantic'}))];
+    return candidates.map(x=>({...x,score:.72*similarity(x.item)+.18*Math.min(1,x.item.strength||0)+.10*(x.item.importance||0)})).sort((a,b)=>b.score-a.score).slice(0,limit);
+  }
+  consolidate({similarityThreshold=.48}={}){
+    this.day++;
+    for(const item of this.episodic)item.strength*=.78;
+    for(const item of this.semantic)item.strength=Math.min(1.5,item.strength*.97);
+    const ranked=[...this.episodic].sort((a,b)=>(b.importance*b.strength)-(a.importance*a.strength));
+    const consumed=new Set();
+    for(const item of ranked){
+      if(consumed.has(item.id))continue;
+      let match=this.semantic.find(memory=>cosine(memory.vector,item.vector)>=similarityThreshold);
+      if(match){
+        const oldCount=match.count||1;match.vector=normalizeVector(match.vector.map((v,i)=>v*oldCount+item.vector[i]));match.count=oldCount+1;
+        match.strength=Math.min(1.5,match.strength+.16);match.importance=Math.max(match.importance,item.importance);
+        Object.assign(match,refineMembers([...(match.members||[match.text]),item.text],match.vector));match.keywords=keywords(match.members);
+        consumed.add(item.id);continue;
+      }
+      const cluster=ranked.filter(other=>!consumed.has(other.id)&&cosine(other.vector,item.vector)>=similarityThreshold);
+      if(cluster.length>=2){const sum=new Float32Array(item.vector.length);for(const entry of cluster)entry.vector.forEach((v,i)=>sum[i]+=v);
+        const vector=normalizeVector(sum),refined=refineMembers(cluster.map(x=>x.text),vector);
+        this.semantic.push({id:this.nextId++,text:refined.text,members:refined.members,vector,count:cluster.length,strength:1.15,importance:Math.max(...cluster.map(x=>x.importance)),keywords:keywords(refined.members),createdAt:Date.now()});
+        cluster.forEach(x=>consumed.add(x.id));
+      }
+    }
+    this.episodic=this.episodic.filter(item=>!consumed.has(item.id)&&!(item.strength<.25&&item.importance<.45));
+    this.working=this.working.filter(item=>this.episodic.some(x=>x.id===item.id)).slice(-MAX_WORKING);
+    if(this.semantic.length>MAX_SEMANTIC)this.semantic.splice(0,this.semantic.length-MAX_SEMANTIC);
+    return {day:this.day,consolidated:consumed.size,episodic:this.episodic.length,semantic:this.semantic.length};
+  }
+  toJSON(){return {day:this.day,nextId:this.nextId,episodic:this.episodic.map(x=>({...x,vector:toArray(x.vector)})),semantic:this.semantic.map(x=>({...x,vector:toArray(x.vector)}))};}
+}
+
+return {MemoryStore};
+})();
+/* ===== idb.js ===== */
+__m['idb.js']=await (async()=>{
+// Minimal IndexedDB key-value store (no dependencies). Holds large state (weights, vectors) beyond localStorage's ~5MB quota.
+const DB='ycca-neuromem',ST='kv';
+const idbAvailable=()=>typeof indexedDB!=='undefined';
+const open=()=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+async function tx(mode,fn){const db=await open();return new Promise((res,rej)=>{const t=db.transaction(ST,mode),q=fn(t.objectStore(ST));t.oncomplete=()=>{db.close();res(q.result);};t.onerror=t.onabort=()=>{db.close();rej(t.error);};});}
+const idbGet=key=>tx('readonly',s=>s.get(key));
+const idbSet=(key,value)=>tx('readwrite',s=>s.put(value,key));
+const idbDelete=key=>tx('readwrite',s=>s.delete(key));
+
+return {idbAvailable,idbGet,idbSet,idbDelete};
+})();
+/* ===== persistence.js ===== */
+__m['persistence.js']=await (async()=>{
+const {MemoryStore}=__req('memory-store.js');
+const {CognitiveAgent,DEFAULT_KNOWLEDGE}=__req('cognitive-agent.js');
+const {LearningState}=__req('learning.js');
+const {idbAvailable,idbGet,idbSet}=__req('idb.js');
+const KEY='ycca-neuromem-unified-v1';
+function parse(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+function migrateLegacy(){
+  const ycca=parse('ycca0'),neuro=parse('neuromem_hash');
+  const memory=new MemoryStore(),knowledge=[...DEFAULT_KNOWLEDGE],history={};
+  if(ycca){for(const fact of ycca.kb||[])if(typeof fact==='string'&&!knowledge.includes(fact))knowledge.push(fact);
+    for(const item of ycca.ep||[])if(item.q&&item.ans)memory.encode(`${item.q} ${item.ans}`,item.s??.5,'migrated-ycca');
+    for(const [legacyKey,value] of Object.entries(ycca.arms||{})){
+      const key=legacyKey.endsWith(':rag')?legacyKey.replace(/:rag$/,':retrieval'):legacyKey;
+      history[key]={wins:Number(value.w??value.wins??1),losses:Number(value.l??value.losses??1)};
+    }
+  }
+  if(neuro){
+    for(const item of neuro.ep||[])if(item.text)memory.encode(item.text,item.imp??.5,'migrated-neuromem');
+    for(const item of neuro.sem||[])if(item.text)memory.encode(item.text,item.imp??.5,'migrated-neuromem-semantic');
+    memory.day=Math.max(memory.day,neuro.day||0);
+  }
+  return new CognitiveAgent({memory,knowledge,history});
+}
+const fromState=saved=>new CognitiveAgent({memory:new MemoryStore(saved.memory),knowledge:saved.knowledge||DEFAULT_KNOWLEDGE,history:saved.history||{},threshold:saved.threshold,learning:new LearningState(saved.learning||{})});
+const snapshot=agent=>({version:1,memory:agent.memory.toJSON(),knowledge:agent.knowledge,history:agent.history,threshold:agent.threshold,learning:agent.learning.toJSON(),savedAt:new Date().toISOString()});
+// Primary store = IndexedDB (large weights/vectors, no 5MB quota). Fallbacks: localStorage v1 key, then legacy migration.
+async function loadAgent(){
+  try{if(idbAvailable()){const s=await idbGet(KEY);if(s?.version===1)return fromState(s);}}catch(error){console.warn('IndexedDB read failed:',error);}
+  const saved=parse(KEY);if(saved?.version===1)return fromState(saved);
+  return migrateLegacy();
+}
+// Returns 'idb' | 'local' | false
+async function saveAgent(agent){
+  const state=snapshot(agent);
+  try{if(idbAvailable()){await idbSet(KEY,state);return 'idb';}}catch(error){console.warn('IndexedDB write failed:',error);}
+  try{localStorage.setItem(KEY,JSON.stringify(state));return 'local';}catch(error){console.warn('Persistence failed:',error);return false;}
+}
+function exportAgent(agent){return new Blob([JSON.stringify({schema:'ycca-neuromem-agent',version:1,exportedAt:new Date().toISOString(),memory:agent.memory.toJSON(),knowledge:agent.knowledge,history:agent.history,learning:agent.learning.toJSON()},null,2)],{type:'application/json'});}
+function importAgent(agent,data){if(data?.schema!=='ycca-neuromem-agent'||data.version!==1)throw new Error('فرمت فایل پشتیبان معتبر نیست.');agent.memory=new MemoryStore(data.memory);agent.knowledge=Array.isArray(data.knowledge)?data.knowledge:DEFAULT_KNOWLEDGE;agent.history=data.history||{};agent.learning=new LearningState(data.learning||{});agent.memory.setProjection(agent.learning.projection);return agent;}
+
+return {loadAgent,saveAgent,exportAgent,importAgent};
+})();
+/* ===== trainer.js ===== */
+__m['trainer.js']=await (async()=>{
+// Orchestrates gradient training of the two learned components from the agent's own data.
+//   1. Calibrator  : (features of an answer) -> P(answer is correct), labels = user feedback.
+//   2. Projection  : contrastive (query, fact) pairs = supervised user pairs + self-supervised word-dropout queries.
+const {embed}=__req('embedding.js');
+const {tokenize,normalize}=__req('text.js');
+const {mulberry32,shuffleInPlace}=__req('optim.js');
+const {CharLM}=__req('generator.js');
+
+const MIN_DOCS_FOR_VALIDATION = 12;
+function collectDocuments(agent) {
+  const seen = new Map(), add = text => { const t = String(text || '').trim(), k = normalize(t); if (t && tokenize(t).length >= 2 && !seen.has(k)) seen.set(k, t); };
+  agent.knowledge.forEach(add);
+  agent.memory.episodic.filter(m => m.source !== 'noise').forEach(m => add(m.text));
+  agent.memory.semantic.forEach(m => (m.members || [m.text]).forEach(add));
+  agent.learning.pairLog.forEach(p => add(p.d));
+  return [...seen.entries()].map(([id, text]) => ({ id, text }));
+}
+// Word-dropout query: keep ~60% of the tokens (at least one, at most all-but-one when possible).
+function augment(text, rand) {
+  const tokens = tokenize(text); if (tokens.length < 2) return text;
+  const keep = Math.max(1, Math.min(tokens.length - 1, Math.round(tokens.length * 0.6)));
+  const picked = new Set(shuffleInPlace(tokens.map((_, i) => i), rand).slice(0, keep));
+  return tokens.filter((_, i) => picked.has(i)).join(' ');
+}
+
+async function trainAgent(agent, { epochs = 40, lr = 0.003, batchSize = 16, lambda = 0.001, calibEpochs = 150, calibLr = 0.05, seed = 7, onProgress } = {}) {
+  const L = agent.learning, report = { startedAt: new Date().toISOString(), params: { epochs, lr, batchSize, lambda, calibEpochs, calibLr, seed }, calibrator: null, embedder: null };
+
+  // ---- 1) calibrator ----
+  const cal = await L.calibrator.fit(L.calibLog, { epochs: calibEpochs, lr: calibLr, seed, onEpoch: onProgress });
+  if (cal.skipped) report.calibrator = { skipped: true, reason: cal.reason };
+  else { report.calibrator = cal.report; Object.assign(L.calibrator, cal.calibrator.toJSON()); }
+
+  // ---- 2) projection ----
+  const docs = collectDocuments(agent), rand = mulberry32(seed + 1);
+  if (docs.length < 4) { report.embedder = { skipped: true, reason: `اسناد کافی نیست (${docs.length} سند؛ حداقل ۴ سند برای آموزش و ۱۲ سند برای اعتبارسنجی).` }; }
+  else {
+    const order = shuffleInPlace([...docs], mulberry32(seed + 2)), nVal = docs.length >= MIN_DOCS_FOR_VALIDATION ? Math.max(3, Math.round(docs.length * 0.2)) : 0;
+    const valDocs = order.slice(0, nVal), trainDocs = order.slice(nVal), valIds = new Set(valDocs.map(d => d.id));
+    const vec = new Map(docs.map(d => [d.id, embed(d.text)]));
+    const supervised = L.pairLog.map(p => ({ q: embed(p.q), d: embed(p.d), doc: normalize(String(p.d).trim()) })).filter(p => vec.has(p.doc));
+    const trainSupervised = supervised.filter(p => !valIds.has(p.doc));
+    const makeEpoch = (epoch, r) => {
+      const out = [...trainSupervised, ...trainSupervised]; // supervised pairs are rarer, so they are seen twice
+      for (const d of trainDocs) for (let k = 0; k < 2; k++) out.push({ q: embed(augment(d.text, r)), d: vec.get(d.id), doc: d.id });
+      return out;
+    };
+    const vr = mulberry32(seed + 3);
+    const val = nVal ? {
+      docs: docs.map(d => ({ id: d.id, vec: vec.get(d.id) })),
+      queries: [...valDocs.flatMap(d => [0, 1].map(() => ({ vec: embed(augment(d.text, vr)), doc: d.id }))), ...supervised.filter(p => valIds.has(p.doc)).map(p => ({ vec: p.q, doc: p.doc }))]
+    } : null;
+    report.embedder = await L.projection.fit(makeEpoch, val, { epochs, lr, batchSize, lambda, seed, onEpoch: onProgress });
+    report.embedder.counts = { docs: docs.length, trainDocs: trainDocs.length, valDocs: nVal, supervisedPairs: supervised.length };
+    agent.memory.setProjection(L.projection); // invalidate cached projected vectors
+  }
+  report.finishedAt = new Date().toISOString();
+  // keep the stored report small: drop per-epoch history beyond 200 points
+  L.lastReport = JSON.parse(JSON.stringify(report));
+  return report;
+}
+
+// Corpus for the generator: "س: <query>\nج: <fact>" lines (word-dropout queries + the user's supervised pairs).
+function buildGenCorpus(agent, seed = 9) {
+  const r = mulberry32(seed); let t = '';
+  for (const d of collectDocuments(agent)) for (let k = 0; k < 3; k++) t += `س: ${augment(d.text, r)}\nج: ${d.text}\n`;
+  for (const p of agent.learning.pairLog) for (let k = 0; k < 2; k++) t += `س: ${p.q}\nج: ${p.d}\n`;
+  return t;
+}
+async function trainGenerator(agent, { epochs = 12, lr = 0.004, onProgress } = {}) {
+  const text = buildGenCorpus(agent); if (text.length < 300) return { skipped: true, reason: 'متن آموزشی کافی نیست (چند واقعیت به دانش صریح اضافه کنید).' };
+  agent.learning.lm = await CharLM.train(text, { epochs, lr, onEpoch: onProgress }); return { skipped: false, report: agent.learning.lm.report };
+}
+
+return {collectDocuments,augment,trainAgent,buildGenCorpus,trainGenerator};
+})();
+/* ===== benchmark.js ===== */
+__m['benchmark.js']=await (async()=>{
+// v3 benchmark: larger pool, held-out PARAPHRASE queries, method comparison, scale/latency, generator evaluation.
+// Honest scope: facts are real (countries/capitals, classic books/authors) but templated; queries use wordings never seen in training.
+const {embed,cosine}=__req('embedding.js');
+const {searchBM25}=__req('bm25.js');
+const {LearnedProjection}=__req('learned-projection.js');
+const {CharLM}=__req('generator.js');
+const {augment}=__req('trainer.js');
+const {hybridRetrieve,fuse}=__req('retrieve.js');
+const {mulberry32,shuffleInPlace}=__req('optim.js');
+const {tokenize}=__req('text.js');
+const {calculate}=__req('safe-calculator.js');
+
+const CAP='ایران تهران|فرانسه پاریس|ژاپن توکیو|آلمان برلین|ایتالیا رم|اسپانیا مادرید|روسیه مسکو|چین پکن|هند دهلی|مصر قاهره|ترکیه آنکارا|عراق بغداد|عربستان ریاض|پاکستان اسلام‌آباد|افغانستان کابل|برزیل برازیلیا|کانادا اتاوا|استرالیا کانبرا|آرژانتین بوینس‌آیرس|یونان آتن|پرتغال لیسبون|لهستان ورشو|سوئد استکهلم|نروژ اسلو|فنلاند هلسینکی|اتریش وین|سوئیس برن|ایرلند دوبلین|مجارستان بوداپست|کوبا هاوانا'.split('|').map(x=>x.split(' '));
+const BOOK='شاهنامه فردوسی|گلستان سعدی|بوستان سعدی|مثنوی مولوی|دیوان حافظ|خمسه نظامی|رباعیات خیام|منطق‌الطیر عطار|جنگ‌وصلح تولستوی|دون‌کیشوت سروانتس|هملت شکسپیر|کمدی‌الهی دانته|ایلیاد هومر|بینوایان هوگو|قانون ابن‌سینا|کیمیاگر کوئیلو'.split('|').map(x=>x.split(' '));
+function builtinDataset(){
+  return [...CAP.map(([c,a])=>({d:`پایتخت ${c} ${a} است`,ans:a,qs:[`پایتخت ${c} کجاست`,`${c} پایتختش کدام شهر است`,`مرکز سیاسی کشور ${c}`]})),
+    ...BOOK.map(([b,a])=>({d:`${b} اثر ${a} است`,ans:a,qs:[`نویسنده ${b} کیست`,`${b} را چه کسی نوشته`,`خالق ${b} چه کسی است`]}))];
+}
+const rankMetrics=ranks=>({r1:ranks.filter(r=>r===1).length/ranks.length,r5:ranks.filter(r=>r<=5).length/ranks.length,mrr:ranks.reduce((s,r)=>s+1/r,0)/ranks.length});
+const rankOf=(scores,t)=>{let r=1;for(let j=0;j<scores.length;j++)if(j!==t&&scores[j]>scores[t])r++;return r;};
+
+// data: optional custom dataset [{q,d}] (your own real pairs); otherwise the built-in facts.
+async function runBenchmark({onProgress=()=>{},custom=null,sizes=[0,1000,5000],genEpochs=20}={}){
+  const rand=mulberry32(2026),facts=custom?.length?custom.map(x=>({d:x.d,ans:x.a||'',qs:[x.q]})):builtinDataset();
+  const isBuiltin=!custom?.length,nF=facts.length,valIdx=new Set(facts.map((_,i)=>i).filter(i=>i%4===0));
+  // train queries: wording #1 of non-validation facts. test queries: wordings #2,#3 (built-in) or the held-out 40% (custom).
+  const testIdx=isBuiltin?facts.map((_,i)=>i):facts.map((_,i)=>i).filter(i=>i%5>=3);
+  const trainFacts=facts.map((_,i)=>i).filter(i=>!valIdx.has(i)&&(isBuiltin||!testIdx.includes(i)));
+  const tests=testIdx.flatMap(i=>(isBuiltin?facts[i].qs.slice(1):facts[i].qs).map(q=>({q,t:i})));
+  const vocab=[...new Set(facts.flatMap(f=>tokenize(f.d)))];
+  const noise=Array.from({length:Math.max(...sizes)},()=>Array.from({length:5},()=>vocab[Math.floor(rand()*vocab.length)]).join(' '));
+  // ---- 1) train the projection (512x512) on non-test pairs; adoption gate uses held-out validation facts ----
+  onProgress({stage:'projection'});
+  const docVec=facts.map(f=>embed(f.d)),proj=new LearnedProjection();
+  const sup=trainFacts.map(i=>({q:embed(facts[i].qs[0]),d:docVec[i],doc:String(i)}));
+  const val={docs:facts.map((f,i)=>({id:String(i),vec:docVec[i]})),queries:[...valIdx].filter(i=>!testIdx.includes(i)||isBuiltin).map(i=>({vec:embed(facts[i].qs[0]),doc:String(i)}))};
+  const pr=await proj.fit((ep,r)=>[...sup,...sup,...trainFacts.flatMap(i=>[0,1].map(()=>({q:embed(augment(facts[i].d,r)),d:docVec[i],doc:String(i)})))],val.queries.length?val:null,{epochs:25,lr:.003,batchSize:16,patience:6,onEpoch:e=>onProgress({stage:'projection',...e})});
+  // ---- 2) retrieval over growing pools ----
+  const rows=[];
+  for(const extra of sizes){
+    onProgress({stage:'retrieval',pool:nF+extra});
+    const pool=[...facts.map(f=>f.d),...noise.slice(0,extra)],vecs=pool.map(embed),zs=proj.active?vecs.map(v=>proj.project(v)):null,R={bm25:[],hash:[],proj:[],rrf:[]},T={bm25:0,hash:0,proj:0,rrf:0};
+    for(const {q,t} of tests){
+      let t0=performance.now();const hits=searchBM25(q,pool,{limit:10}),bi=hits.findIndex(h=>h.text===pool[t]);R.bm25.push(bi<0?11:bi+1);T.bm25+=performance.now()-t0;
+      const qv=embed(q);t0=performance.now();const hs=vecs.map(v=>cosine(qv,v));R.hash.push(rankOf(hs,t));T.hash+=performance.now()-t0;
+      let ps=hs;if(zs){const qz=proj.project(qv);t0=performance.now();ps=zs.map(z=>cosine(qz,z));R.proj.push(rankOf(ps,t));T.proj+=performance.now()-t0;}
+      t0=performance.now();R.rrf.push(rankOf(fuse(hits.map(h=>pool.indexOf(h.text)),ps),t));T.rrf+=performance.now()-t0;
+    }
+    for(const m of ['bm25','hash','proj','rrf'])if(R[m].length)rows.push({pool:pool.length,method:m,...rankMetrics(R[m]),ms:T[m]/tests.length});
+  }
+  // ---- 3) generator: trained on non-test facts; test = does the generated answer contain the right entity? ----
+  onProgress({stage:'generator'});let gen=null;
+  if(isBuiltin){
+    const r=mulberry32(5);let text='';
+    for(const i of trainFacts)for(let k=0;k<4;k++)text+=`س: ${k<2?facts[i].qs[0]:augment(facts[i].d,r)}\nج: ${facts[i].d}\n`;
+    for(const i of valIdx)text+=`س: ${facts[i].qs[0]}\nج: ${facts[i].d}\n`; // validation lines are the last ones -> held-out perplexity
+    const lm=await CharLM.train(text,{epochs:genEpochs,onEpoch:e=>onProgress({stage:'generator',...e})});
+    const ok=(q,i)=>lm.gen(`س: ${q}\nج:`,{temp:.2,topK:3,seed:1}).includes(facts[i].ans);
+    const seenIdx=trainFacts,para=trainFacts.flatMap(i=>facts[i].qs.slice(1).map(q=>[q,i]));
+    const fd=facts.map(f=>f.d),fz=proj.active?docVec.map(v=>proj.project(v)):null,rag=q=>lm.genCopy(`س: ${q}\nج:`,hybridRetrieve(q,fd,{proj,vecs:docVec,zs:fz,limit:1})[0].text);
+    const unseenPara=[...valIdx].flatMap(i=>facts[i].qs.slice(1).map(q=>[q,i]));
+    gen={ragPara:para.filter(([q,i])=>rag(q).includes(facts[i].ans)).length/para.length,ragUnseen:unseenPara.filter(([q,i])=>rag(q).includes(facts[i].ans)).length/unseenPara.length,params:lm.params,vocab:lm.V,valPpl:lm.report.valPpl,uniformPpl:lm.report.uniformPpl,trainPpl:lm.report.trainPpl,
+      seenQ:seenIdx.filter(i=>ok(facts[i].qs[0],i)).length/seenIdx.length,paraQ:para.filter(([q,i])=>ok(q,i)).length/para.length,
+      unseenFacts:[...valIdx].filter(i=>ok(facts[i].qs[0],i)).length/valIdx.size};
+  }
+  const checks=[['۱۲ × (۳ + ۴)','84'],['2^10','1024'],['100 / 8','12.5'],['۷۲ - ۲۵','47']];
+  return {isBuiltin,nFacts:nF,nTests:tests.length,nTrain:trainFacts.length,rows,proj:{adopted:pr.adopted,verdict:pr.verdict,params:proj.dim*proj.dim,baseline:pr.baseline,after:pr.after},gen,
+    calculatorPassed:checks.filter(([q,a])=>calculate(q)===a).length,calculatorTotal:checks.length};
+}
+
+return {builtinDataset,runBenchmark};
+})();
+/* ===== llm-adapter.js ===== */
+__m['llm-adapter.js']=await (async()=>{
+// v7 LLM adapter: text + opinion generation with a pretrained language model, grounded by the agent's own memory/knowledge (RAG).
+// The model weights are NOT trained here: "learning" = your knowledge, memories and ✓/✕ feedback that shape the context.
+// Backends: (1) WebLLM in the browser (WebGPU, model downloaded once and cached by the browser), (2) any OpenAI-compatible endpoint
+// (e.g. local Ollama http://localhost:11434/v1). Pure functions below are testable in Node with a fake client.
+const {hybridRetrieve}=__req('retrieve.js');
+
+const WEBLLM_URL = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm';
+const WEBLLM_MODELS = [
+  ['Qwen2.5-1.5B-Instruct-q4f16_1-MLC', 'Qwen2.5 1.5B (سبک، ~1 GB، فارسی متوسط)'],
+  ['Qwen2.5-3B-Instruct-q4f16_1-MLC', 'Qwen2.5 3B (~2 GB، فارسی بهتر)'],
+  ['Llama-3.2-1B-Instruct-q4f16_1-MLC', 'Llama 3.2 1B (خیلی سبک، فارسی ضعیف)'],
+  ['gemma-2-2b-it-q4f16_1-MLC', 'Gemma 2 2B (~1.6 GB)'],
+];
+const MODES = {
+  answer: 'پاسخ مستند (فقط از دانش و حافظه)',
+  opinion: 'نظر و تحلیل',
+  write: 'نوشتن متن',
+};
+
+const SYSTEM = {
+  answer: 'تو دستیار یک عامل شناختی محلی هستی. فقط با تکیه بر «مدارک» زیر به فارسی روشن و کوتاه پاسخ بده. اگر مدارک برای پاسخ کافی نیستند، دقیقاً بگو «در دانش من شواهد کافی نیست» و حدس نزن. شمارهٔ مدرک را در پایان جمله‌ها بیاور، مثل [1].',
+  opinion: 'تو یک تحلیل‌گر منصف هستی. به فارسی، نظر خود را دربارهٔ پرسش بده: ابتدا یک جمع‌بندی کوتاه، سپس حداکثر سه دلیل، سپس یک ملاحظه یا نقطهٔ مخالف. آنچه از «مدارک» آمده را با [شماره] مشخص کن و آنچه نظر یا استنباط خود توست را با عبارت «به نظر من» جدا کن. اگر دربارهٔ واقعیتی مطمئن نیستی صریح بگو. تظاهر به قطعیت نکن.',
+  write: 'تو نویسندهٔ فارسی‌زبان هستی. متن درخواست‌شده را روان و ساختارمند بنویس. اگر «مدارک» مرتبط هست از آن‌ها استفاده کن و واقعیت جدید نساز؛ ادعاهای بدون مدرک را با احتیاط بنویس.',
+};
+
+// Gather evidence from the agent: hybrid retrieval over knowledge + recalled memories.
+function gatherEvidence(agent, query, { k = 4, minDense = 0.35 } = {}) {
+  const docs = hybridRetrieve(String(query).trim(), agent.knowledge, { proj: agent.learning?.projection, limit: k })
+    .filter(h => h.dense >= minDense).map(h => ({ kind: 'knowledge', text: h.text, score: h.score }));
+  const mem = (agent.memory.recall(query, 3) || []).filter(r => r.score >= 0.3)
+    .map(r => ({ kind: 'memory', text: r.item.text, score: r.score }));
+  const seen = new Set(), out = [];
+  for (const e of [...docs, ...mem]) { if (!seen.has(e.text)) { seen.add(e.text); out.push(e); } }
+  return out.slice(0, k + 2);
+}
+
+function buildMessages(mode, query, evidence = [], history = []) {
+  const sys = SYSTEM[mode] || SYSTEM.answer;
+  const ev = evidence.length ? evidence.map((e, i) => `[${i + 1}] (${e.kind === 'memory' ? 'حافظه' : 'دانش'}) ${e.text}`).join('\n') : '(مدرکی پیدا نشد)';
+  const msgs = [{ role: 'system', content: `${sys}\n\nمدارک:\n${ev}` }];
+  for (const h of history.slice(-4)) msgs.push({ role: h.role, content: h.content });
+  msgs.push({ role: 'user', content: String(query).trim() });
+  return msgs;
+}
+
+// Main entry. client = { complete(messages,{onToken,signal,temperature,maxTokens}) -> Promise<string> }.
+// 'answer' mode abstains (no model call) when there is no evidence, consistent with the rest of the agent.
+async function generateText(agent, query, { mode = 'answer', client, onToken, signal, temperature, maxTokens = 400, history = [] } = {}) {
+  const q = String(query || '').trim();
+  if (!q) return { text: null, reason: 'پرسش خالی است.' };
+  const evidence = gatherEvidence(agent, q);
+  if (mode === 'answer' && !evidence.length) return { text: null, evidence, reason: 'مدرکی در دانش و حافظه پیدا نشد؛ در حالت «پاسخ مستند» مدل فراخوانی نمی‌شود.' };
+  if (!client) return { text: null, evidence, reason: 'مدل زبانی بارگذاری نشده است.' };
+  const messages = buildMessages(mode, q, evidence, history);
+  const temp = temperature ?? (mode === 'answer' ? 0.2 : mode === 'opinion' ? 0.5 : 0.8);
+  const text = (await client.complete(messages, { onToken, signal, temperature: temp, maxTokens })).trim();
+  const cited = [...new Set([...text.matchAll(/\[(\d+)\]/g)].map(m => Number(m[1])))].filter(n => n >= 1 && n <= evidence.length);
+  return { text, evidence, cited, mode, grounded: evidence.length > 0, note: mode === 'answer' ? 'پاسخ مستند به مدارک' : 'خروجی مدل زبانی؛ نظر/متن است، نه واقعیت تضمین‌شده' };
+}
+
+// ✓ feedback stores the exchange as a low-importance episodic memory (never as explicit knowledge, to avoid polluting facts).
+function rememberExchange(agent, query, result) {
+  if (!result?.text) return null;
+  return agent.memory.encode(`${String(query).trim()} — ${result.text.slice(0, 300)}`, result.mode === 'answer' ? 0.5 : 0.35, `llm-${result.mode}`);
+}
+
+// ---------- backends ----------
+async function webgpuAvailable() { try { return !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch { return false; } }
+
+async function createWebLLMClient(modelId, onProgress = () => {}) {
+  if (!(await webgpuAvailable())) throw new Error('WebGPU در این مرورگر/دستگاه در دسترس نیست. از Chrome یا Edge جدید استفاده کنید، یا حالت «سرور سازگار با OpenAI» را بزنید.');
+  const webllm = await import(/* @vite-ignore */ WEBLLM_URL);
+  const engine = await webllm.CreateMLCEngine(modelId, { initProgressCallback: p => onProgress(p.text || '', p.progress ?? null) });
+  return {
+    name: modelId,
+    async complete(messages, { onToken, signal, temperature = 0.5, maxTokens = 400 } = {}) {
+      const stream = await engine.chat.completions.create({ messages, temperature, max_tokens: maxTokens, stream: true });
+      let out = '';
+      for await (const chunk of stream) {
+        if (signal?.aborted) { engine.interruptGenerate?.(); break; }
+        const d = chunk.choices?.[0]?.delta?.content || ''; if (d) { out += d; onToken?.(d, out); }
+      }
+      return out;
+    },
+    unload: () => engine.unload?.(),
+  };
+}
+
+// Any OpenAI-compatible server (Ollama: http://localhost:11434/v1, LM Studio, vLLM, a proxy of yours). Key is kept in memory only.
+function createEndpointClient({ baseUrl, model, apiKey = '' }) {
+  const url = String(baseUrl || '').replace(/\/+$/, '') + '/chat/completions';
+  return {
+    name: `${model} @ ${baseUrl}`,
+    async complete(messages, { onToken, signal, temperature = 0.5, maxTokens = 400 } = {}) {
+      const res = await fetch(url, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) }, body: JSON.stringify({ model, messages, temperature, max_tokens: maxTokens, stream: true }) });
+      if (!res.ok) throw new Error(`خطای سرور ${res.status}`);
+      const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '', out = '';
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break; buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n'); buf = lines.pop();
+        for (const l of lines) { const t = l.trim(); if (!t.startsWith('data:')) continue; const p = t.slice(5).trim(); if (p === '[DONE]') continue;
+          try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ''; if (d) { out += d; onToken?.(d, out); } } catch { /* partial line */ } }
+      }
+      return out;
+    },
+  };
+}
+
+return {WEBLLM_URL,WEBLLM_MODELS,MODES,gatherEvidence,buildMessages,generateText,rememberExchange,webgpuAvailable,createWebLLMClient,createEndpointClient};
+})();
+/* ===== llm-ui.js ===== */
+__m['llm-ui.js']=await (async()=>{
+// v7 panel 08: wires llm-adapter.js to the page. Kept separate from main.js; main.js only calls initLLMPanel().
+const {MODES,WEBLLM_MODELS,createWebLLMClient,createEndpointClient,generateText,rememberExchange,webgpuAvailable}=__req('llm-adapter.js');
+const {escapeHTML}=__req('text.js');
+
+function initLLMPanel({ getAgent, persist, renderStats }) {
+  const $ = s => document.querySelector(s);
+  if (!$('#llmPanel')) return;
+  let client = null, ctl = null, last = null, lastQ = '', history = [];
+  $('#llmMode').innerHTML = Object.entries(MODES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('#llmModel').innerHTML = WEBLLM_MODELS.map(([id, label]) => `<option value="${id}">${label}</option>`).join('');
+  const status = t => { $('#llmStatus').textContent = t; };
+  const sync = () => { $('#llmWebBox').hidden = $('#llmBackend').value !== 'webllm'; $('#llmEndBox').hidden = $('#llmBackend').value !== 'endpoint'; };
+  $('#llmBackend').addEventListener('change', sync); sync();
+  webgpuAvailable().then(ok => { if (!ok) status('WebGPU در دسترس نیست؛ حالت «سرور سازگار با OpenAI» (مثلاً Ollama) را انتخاب کنید.'); });
+
+  $('#llmLoad').addEventListener('click', async () => {
+    const b = $('#llmLoad'); b.disabled = true;
+    try {
+      if ($('#llmBackend').value === 'webllm') client = await createWebLLMClient($('#llmModel').value, (t, p) => status(`${t}${p != null ? ` (${Math.round(p * 100)}٪)` : ''}`));
+      else client = createEndpointClient({ baseUrl: $('#llmUrl').value.trim(), model: $('#llmEndModel').value.trim(), apiKey: $('#llmKey').value });
+      status(`آماده: ${client.name}`);
+    } catch (e) { client = null; status(`خطا: ${e.message}`); }
+    b.disabled = false;
+  });
+  $('#llmStop').addEventListener('click', () => ctl?.abort());
+  $('#llmRun').addEventListener('click', async () => {
+    const q = $('#llmQuestion').value.trim(); if (!q) return;
+    const out = $('#llmOut'), fb = $('#llmFeedback'); out.classList.remove('empty'); fb.classList.add('hidden'); out.textContent = '…';
+    ctl = new AbortController(); $('#llmRun').disabled = true; lastQ = q;
+    try {
+      const mode = $('#llmMode').value;
+      const r = await generateText(getAgent(), q, { mode, client, signal: ctl.signal, history, onToken: (_, all) => { out.textContent = all; } });
+      last = r;
+      if (r.text === null) { out.innerHTML = `<span class="muted">${escapeHTML(r.reason)}</span>`; }
+      else {
+        const ev = r.evidence.map((e, i) => `<div class="knowledge-item">[${i + 1}] ${e.kind === 'memory' ? 'حافظه' : 'دانش'}: ${escapeHTML(e.text)}</div>`).join('');
+        out.innerHTML = `<div style="white-space:pre-wrap">${escapeHTML(r.text)}</div><span class="confidence">${escapeHTML(r.note)}</span><details><summary class="sub">مدارک استفاده‌شده (${r.evidence.length})</summary>${ev || '<p class="muted">بدون مدرک</p>'}</details>`;
+        history.push({ role: 'user', content: q }, { role: 'assistant', content: r.text }); history = history.slice(-8);
+        fb.classList.remove('hidden');
+      }
+    } catch (e) { out.innerHTML = `<span class="muted">${ctl.signal.aborted ? 'متوقف شد.' : `خطا: ${escapeHTML(e.message)}`}</span>`; }
+    $('#llmRun').disabled = false;
+  });
+  $('#llmOk').addEventListener('click', () => { if (rememberExchange(getAgent(), lastQ, last)) { persist(); renderStats(); status('در حافظهٔ رویدادی ذخیره شد (نه در دانش صریح).'); } $('#llmFeedback').classList.add('hidden'); });
+  $('#llmNo').addEventListener('click', () => { status('ذخیره نشد. برای اصلاح، واقعیت درست را در «دانش صریح» اضافه کنید.'); $('#llmFeedback').classList.add('hidden'); });
+  $('#llmClear').addEventListener('click', () => { history = []; status('تاریخچهٔ گفت‌وگو پاک شد.'); });
+  $('#question').addEventListener('input', () => { if (!$('#llmQuestion').dataset.touched) $('#llmQuestion').value = $('#question').value; });
+  $('#llmQuestion').addEventListener('input', () => { $('#llmQuestion').dataset.touched = '1'; });
+}
+
+return {initLLMPanel};
+})();
+/* ===== main.js ===== */
+__m['main.js']=await (async()=>{
+const {CognitiveAgent}=__req('cognitive-agent.js');
+const {loadAgent,saveAgent,exportAgent,importAgent}=__req('persistence.js');
+const {runBenchmark}=__req('benchmark.js');
+const {escapeHTML}=__req('text.js');
+const {trainAgent,collectDocuments,trainGenerator}=__req('trainer.js');
+const {initLLMPanel}=__req('llm-ui.js');
+
+const $=selector=>document.querySelector(selector);
+let agent=await loadAgent(),lastResult=null,lastQuery='';
+const persist=async()=>{const ok=await saveAgent(agent);$('#runtimeStatus').textContent=ok==='idb'?'موتور محلی · ذخیره شد (IndexedDB)':ok?'موتور محلی · ذخیره شد (localStorage)':'خطای ذخیره‌سازی محلی';};
+const fmt=value=>Number(value).toFixed(2);
+function renderStats(){
+  $('#statMem').textContent=agent.memory.episodic.length+agent.memory.semantic.length;
+  $('#statSem').textContent=agent.memory.semantic.length;
+  $('#statDay').textContent=agent.memory.day;
+  $('#wmCount').textContent=`${agent.memory.working.length}/7`;
+  $('#epCount').textContent=agent.memory.episodic.length;
+  $('#semCount').textContent=agent.memory.semantic.length;
+  const list=(items,format)=>items.length?items.map(format).join(''):'<p class="muted">هنوز موردی ثبت نشده است.</p>';
+  $('#workingList').innerHTML=list(agent.memory.working,item=>`<div class="memory-item">${escapeHTML(item.text)}<small>اهمیت ${(item.importance*10).toFixed(0)}/10</small></div>`);
+  $('#episodicList').innerHTML=list([...agent.memory.episodic].reverse().slice(0,30),item=>`<div class="memory-item">${escapeHTML(item.text)}<small>قدرت ${fmt(item.strength)} · اهمیت ${(item.importance*10).toFixed(0)}/10</small></div>`);
+  $('#semanticList').innerHTML=list([...agent.memory.semantic].reverse().slice(0,30),item=>`<div class="memory-item"><strong>${escapeHTML((item.keywords||[]).join('، ')||'مفهوم تثبیت‌شده')}</strong><br>${escapeHTML(item.text)}<small>ترکیب ${item.count||1} تجربه · قدرت ${fmt(item.strength)}${(item.members||[]).length>1?` · ${(item.members||[]).length} نمونه`:''}</small></div>`);
+  $('#knowledgeList').innerHTML=list(agent.knowledge, (fact,i)=>`<div class="knowledge-item">${escapeHTML(fact)} <button class="soft" data-del-fact="${i}" title="حذف">✕</button></div>`);
+  renderTrainData();renderPairs();
+}
+function renderPairs(){const el=$('#pairList');if(!el)return;el.innerHTML=agent.learning.pairLog.length?agent.learning.pairLog.map((p,i)=>`<div class="knowledge-item">${escapeHTML(p.q)} ← ${escapeHTML(p.d)} <button class="soft" data-del-pair="${i}">✕</button></div>`).join(''):'<p class="muted">جفتی ثبت نشده است.</p>';}
+function renderTrace(trace){$('#trace').innerHTML=trace.map(([title,detail])=>`<div class="trace-item"><b>${escapeHTML(title)}</b><p>${escapeHTML(detail)}</p></div>`).join('');}
+function ask(){
+  const query=$('#question').value.trim();if(!query)return;
+  agent.threshold=Math.max(.1,Math.min(.95,Number($('#threshold').value)||.55));lastQuery=query;
+  lastResult=agent.answer(query);
+  const answer=$('#answer');answer.classList.remove('empty');
+  if(lastResult.answer===null)answer.innerHTML=`<strong class="abstain">اطلاعات کافی نیست — نمی‌دانم.</strong><span class="confidence">اطمینان ${Math.round(lastResult.confidence*100)}٪</span>`;
+  else answer.innerHTML=`<strong>${escapeHTML(lastResult.answer)}</strong><span class="confidence">${escapeHTML(lastResult.kind)} · ${Math.round(lastResult.confidence*100)}٪ · ${lastResult.elapsed.toFixed(1)}ms</span>`;
+  renderTrace(lastResult.trace);$('#feedback').classList.toggle('hidden',lastResult.answer===null);persist();
+}
+let lastFbMem=null;
+function feedback(correct){if(!lastResult)return;lastFbMem=null;agent.recordFeedback(lastResult,correct);if(correct&&lastResult.answer)lastFbMem=agent.memory.encode(`${lastQuery} ${lastResult.answer}`,Math.max(.55,lastResult.confidence),'confirmed-answer').id;persist();renderStats();$('#runtimeStatus').textContent=correct?'بازخورد مثبت ثبت شد':'بازخورد منفی ثبت شد';}
+$('#askBtn').addEventListener('click',ask);
+$('#question').addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey))ask();});
+$('#correctBtn').addEventListener('click',()=>feedback(true));
+$('#wrongBtn').addEventListener('click',()=>feedback(false));
+$('#teachBtn').addEventListener('click',()=>{const correction=$('#correctionText').value.trim();if(!correction||!lastQuery)return;agent.teach(lastQuery,correction);$('#correctionText').value='';persist();renderStats();$('#runtimeStatus').textContent='اصلاح به دانش و حافظه افزوده شد';});
+$('#saveMemory').addEventListener('click',()=>{const text=$('#memoryText').value.trim();if(!text)return;agent.memory.encode(text,Math.max(0,Math.min(10,Number($('#importance').value)||0))/10);$('#memoryText').value='';persist();renderStats();});
+$('#memoryText').addEventListener('keydown',event=>{if(event.key==='Enter')$('#saveMemory').click();});
+$('#recallBtn').addEventListener('click',()=>{const query=$('#recallQuery').value.trim();if(!query)return;const results=agent.memory.recall(query,5);$('#recallResults').innerHTML=results.length?results.map(({item,type,score})=>`<div class="result-item"><span class="result-type">${type==='semantic'?'معنایی':'رویدادی'} · ${fmt(score)}</span>${escapeHTML(item.text)}</div>`).join(''):'<p class="muted">مورد مرتبطی پیدا نشد.</p>';persist();});
+$('#recallQuery').addEventListener('keydown',event=>{if(event.key==='Enter')$('#recallBtn').click();});
+$('#sleepBtn').addEventListener('click',()=>{const result=agent.memory.consolidate();persist();renderStats();$('#recallResults').innerHTML=`<p class="muted">چرخه ${result.day} انجام شد؛ ${result.consolidated} تجربه در فرایند تثبیت ادغام شد.</p>`;});
+$('#addKnowledge').addEventListener('click',()=>{const text=$('#knowledgeText').value.trim();if(!text)return;agent.addKnowledge(text);$('#knowledgeText').value='';persist();renderStats();});
+$('#knowledgeText').addEventListener('keydown',event=>{if(event.key==='Enter')$('#addKnowledge').click();});
+$('#exportBtn').addEventListener('click',()=>{const blob=exportAgent(agent),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ycca-neuromem-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('#importBtn').addEventListener('click',()=>$('#importFile').click());
+$('#importFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());agent=importAgent(agent,data);persist();renderStats();$('#runtimeStatus').textContent='پشتیبان با موفقیت بازیابی شد';}catch(error){$('#runtimeStatus').textContent=`ورود ناموفق: ${error.message}`;}finally{event.target.value='';}});
+
+// ---------- gradient learning UI ----------
+const num=(value,digits=3)=>Number.isFinite(value)?Number(value).toFixed(digits):'—';
+function renderTrainData(){
+  const L=agent.learning,el=$('#trainData');if(!el)return;
+  el.innerHTML=`نمونه‌های بازخورد: <b>${L.calibLog.length}</b> · جفت‌های آموزشی (پرسش←واقعیت): <b>${L.pairLog.length}</b> · اسناد: <b>${collectDocuments(agent).length}</b> · کالیبراتور: <b>${L.calibrator.adopted?'فعال':'غیرفعال'}</b> · نسخه وزن‌های بازیابی: <b>${L.projection.version}</b>`;
+}
+function sparkline(history){
+  const W=220,H=56,pad=4,series=[['train','#62d6b1'],['val','#e9bd75']];
+  const all=history.flatMap(h=>[h.train,h.val]).filter(Number.isFinite);if(!all.length)return '';
+  const lo=Math.min(...all),hi=Math.max(...all),span=(hi-lo)||1,n=Math.max(1,history.length-1);
+  const lines=series.map(([key,color])=>{const pts=history.map((h,i)=>Number.isFinite(h[key])?`${(pad+i/n*(W-2*pad)).toFixed(1)},${(H-pad-(h[key]-lo)/span*(H-2*pad)).toFixed(1)}`:null).filter(Boolean);return pts.length>1?`<polyline fill="none" stroke="${color}" stroke-width="1.8" points="${pts.join(' ')}"/>`:'';}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="نمودار loss">${lines}</svg><div class="sub" style="direction:ltr;text-align:left">loss: <span style="color:#62d6b1">train</span> / <span style="color:#e9bd75">held-out</span> · ${num(hi)} → ${num(history.at(-1).val??history.at(-1).train)}</div>`;
+}
+function renderReport(r){
+  let html='';
+  const c=r.calibrator;
+  html+=`<h3 class="sub">کالیبراتور اطمینان (رگرسیون لجستیک)</h3>`;
+  if(c.skipped)html+=`<p class="muted">${escapeHTML(c.reason)}</p>`;
+  else{
+    html+=sparkline(c.history);
+    const ho=c.heldOut||c.trainSet,tag=c.heldOut?'داده کنار گذاشته‌شده':'داده آموزش (غیرمعتبر)';
+    html+=`<table><thead><tr><th>${tag} (n=${ho.heuristic.n})</th><th>فرمول دست‌ساز</th><th>یادگرفته‌شده</th></tr></thead><tbody><tr><td>Log-loss</td><td>${num(ho.heuristic.logLoss)}</td><td>${num(ho.learned.logLoss)}</td></tr><tr><td>Brier</td><td>${num(ho.heuristic.brier)}</td><td>${num(ho.learned.brier)}</td></tr><tr><td>ECE</td><td>${num(ho.heuristic.ece)}</td><td>${num(ho.learned.ece)}</td></tr><tr><td>دقت</td><td>${num(ho.heuristic.accuracy,2)}</td><td>${num(ho.learned.accuracy,2)}</td></tr></tbody></table><p class="sub">${escapeHTML(c.verdict)} · ${c.epochsRun} اپوک (بهترین: ${c.bestEpoch})</p>`;
+  }
+  const e=r.embedder;
+  html+=`<h3 class="sub">وزن‌های بازیابی (پروجکشن ${agent.learning.projection.dim}×${agent.learning.projection.dim}، InfoNCE)</h3>`;
+  if(e.skipped)html+=`<p class="muted">${escapeHTML(e.reason)}</p>`;
+  else{
+    html+=sparkline(e.history);
+    if(e.baseline&&e.after)html+=`<table><thead><tr><th>اسناد کنار گذاشته‌شده (پرسش‌ها: ${e.after.n}، استخر: ${e.after.pool})</th><th>قبل</th><th>بعد</th></tr></thead><tbody><tr><td>MRR</td><td>${num(e.baseline.mrr)}</td><td>${num(e.after.mrr)}</td></tr><tr><td>Recall@1</td><td>${num(e.baseline.recall1,2)}</td><td>${num(e.after.recall1,2)}</td></tr><tr><td>Loss</td><td>${num(e.baseline.loss)}</td><td>${num(e.after.loss)}</td></tr></tbody></table>`;
+    html+=`<p class="sub">${escapeHTML(e.verdict)} · ${e.epochsRun} اپوک (بهترین: ${e.bestEpoch}) · ${e.steps} گام Adam · فاصله وزن‌ها از هویت: ${num(e.drift,2)} · اسناد آموزش/اعتبارسنجی: ${e.counts.trainDocs}/${e.counts.valDocs}</p>`;
+  }
+  html+=`<p class="sub">نتیجه روی داده کوچک و شخصی شماست؛ معیار علمی یا تضمین عملکرد کلی نیست.</p>`;
+  $('#trainReport').innerHTML=html;
+}
+$('#trainBtn').addEventListener('click',async()=>{
+  const button=$('#trainBtn');button.disabled=true;
+  const read=(id,fallback,min,max)=>Math.max(min,Math.min(max,Number($(id).value)||fallback));
+  try{
+    const report=await trainAgent(agent,{epochs:Math.round(read('#trEpochs',40,1,300)),lr:read('#trLr',.003,.0001,.1),batchSize:Math.round(read('#trBatch',16,2,64)),
+      onProgress:p=>{$('#trainStatus').innerHTML=`<p class="muted">${p.phase==='embedder'?'وزن‌های بازیابی':'کالیبراتور'} · اپوک ${p.epoch}/${p.epochs} · loss آموزش ${num(p.train)}${Number.isFinite(p.val)?` · loss اعتبارسنجی ${num(p.val)}`:''}</p>`;}});
+    renderReport(report);$('#trainStatus').innerHTML='<p class="muted">آموزش پایان یافت.</p>';persist();renderStats();
+  }catch(error){$('#trainStatus').textContent=`آموزش ناموفق: ${error.message}`;}
+  finally{button.disabled=false;}
+});
+$('#resetWeightsBtn').addEventListener('click',()=>{agent.learning.resetWeights();agent.memory.setProjection(agent.learning.projection);persist();renderStats();$('#trainReport').innerHTML='';$('#trainStatus').innerHTML='<p class="muted">وزن‌ها به حالت اولیه بازگشتند (لاگ بازخوردها حفظ شد).</p>';});
+if(agent.learning.lastReport)renderReport(agent.learning.lastReport);
+
+// ---------- generation, generator training, big benchmark ----------
+$('#genBtn').addEventListener('click',()=>{
+  const q=$('#question').value.trim();if(!q)return;const r=agent.generate(q),el=$('#genOut');el.classList.remove('empty');
+  el.innerHTML=r.text===null?`<span class="muted">${escapeHTML(r.reason)}</span>`:`<strong>${escapeHTML(r.text||'(خروجی خالی)')}</strong><span class="confidence">${escapeHTML(r.note)}</span>`;
+});
+$('#trainGenBtn').addEventListener('click',async()=>{
+  const b=$('#trainGenBtn');b.disabled=true;
+  try{const r=await trainGenerator(agent,{epochs:Math.round(Math.max(1,Math.min(100,Number($('#genEpochs').value)||12))),onProgress:p=>{$('#trainStatus').innerHTML=`<p class="muted">مدل مولد · اپوک ${p.epoch}/${p.epochs} · loss ${num(p.train)}${Number.isFinite(p.val)?` · اعتبارسنجی ${num(p.val)}`:''}</p>`;}});
+    if(r.skipped)$('#trainStatus').innerHTML=`<p class="muted">${escapeHTML(r.reason)}</p>`;
+    else{const x=r.report;$('#trainStatus').innerHTML=`<p class="sub">مدل مولد آموزش دید: ${x.params.toLocaleString()} پارامتر · واژگان ${x.vocab} نویسه · ${x.steps} گام Adam · perplexity آموزش ${num(x.trainPpl,1)}${x.valPpl?` · perplexity اعتبارسنجی ${num(x.valPpl,1)} (حدس تصادفی: ${x.uniformPpl})`:''}</p>${sparkline(x.history)}`;}
+    persist();
+  }catch(e){$('#trainStatus').textContent=`آموزش مولد ناموفق: ${e.message}`;}finally{b.disabled=false;}
+});
+const pct=x=>`${(x*100).toFixed(0)}٪`,MN={bm25:'BM25',hash:'هش n-gram',proj:'هش + پروجکشن آموزش‌دیده',rrf:'ترکیبی BM25+چگال (RRF)'};
+function renderBench(r){
+  const t=r.rows.map(x=>`<tr><td>${x.pool}</td><td>${MN[x.method]}</td><td>${pct(x.r1)}</td><td>${pct(x.r5)}</td><td>${num(x.mrr,2)}</td><td>${num(x.ms,2)}</td></tr>`).join('');
+  let h=`<p class="sub">${r.nFacts} واقعیت · ${r.nTests} پرسش آزمون با بازنویسی‌هایی که در آموزش دیده نشده · ${r.nTrain} واقعیت آموزشی · پروجکشن ${r.proj.params.toLocaleString()} وزن (${r.proj.adopted?'پذیرفته شد':'پذیرفته نشد'})</p><table><thead><tr><th>اندازه استخر</th><th>روش</th><th>R@1</th><th>R@5</th><th>MRR</th><th>ms/پرسش</th></tr></thead><tbody>${t}</tbody></table>`;
+  if(r.gen){const g=r.gen;h+=`<h3 class="sub">مدل مولد (${g.params.toLocaleString()} پارامتر)</h3><table><tbody><tr><td>پاسخ درست روی پرسش دیده‌شده</td><td>${pct(g.seenQ)}</td></tr><tr><td>پاسخ درست روی بازنویسی دیده‌نشده</td><td>${pct(g.paraQ)}</td></tr><tr><td><b>RAG</b> (بازیابی ترکیبی + کپی): بازنویسی دیده‌نشده</td><td>${pct(g.ragPara)}</td></tr><tr><td><b>RAG</b>: واقعیت‌های کنار گذاشته‌شده</td><td>${pct(g.ragUnseen)}</td></tr><tr><td>مولد ساده: واقعیت‌های کنار گذاشته‌شده (دیده‌نشده)</td><td>${pct(g.unseenFacts)}</td></tr><tr><td>perplexity اعتبارسنجی / حدس تصادفی</td><td>${num(g.valPpl,1)} / ${g.uniformPpl}</td></tr></tbody></table>`;}
+  h+=`<p class="sub">آزمون محاسبه امن: ${r.calculatorPassed}/${r.calculatorTotal}. واقعیت‌ها واقعی‌اند ولی قالب‌بندی‌شده؛ این معیار مهندسی است نه ادعای علمی. برای داده واقعی خودتان فایل JSON با قالب [{"q":"پرسش","d":"سند","a":"پاسخ"}] بدهید.</p>`;
+  $('#benchmarkResults').innerHTML=h;
+}
+async function bench(custom){
+  const b=$('#benchmarkBtn');b.disabled=true;
+  try{renderBench(await runBenchmark({custom,onProgress:p=>{$('#benchmarkResults').innerHTML=`<p class="muted">در حال اجرا · ${p.stage}${p.epoch?` · اپوک ${p.epoch}/${p.epochs}`:''}${p.pool?` · استخر ${p.pool}`:''}</p>`;}}));}
+  catch(e){$('#benchmarkResults').textContent=`آزمون ناموفق: ${e.message}`;}finally{b.disabled=false;}
+}
+$('#benchmarkBtn').addEventListener('click',()=>bench(null));
+$('#benchFileBtn').addEventListener('click',()=>$('#benchFile').click());
+$('#benchFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d)||!d.every(x=>x.q&&x.d))throw new Error('قالب باید [{q,d,a?}] باشد');await bench(d);}catch(err){$('#benchmarkResults').textContent=`ورود ناموفق: ${err.message}`;}finally{e.target.value='';}});
+
+// ---------- v4: editing tools ----------
+$('#knowledgeList').addEventListener('click',e=>{const i=e.target.dataset?.delFact;if(i===undefined)return;if(confirm('این واقعیت و جفت‌های آموزشی مرتبط حذف شود؟')){agent.removeKnowledge(Number(i));persist();renderStats();}});
+$('#pairList').addEventListener('click',e=>{const i=e.target.dataset?.delPair;if(i===undefined)return;agent.removePair(Number(i));persist();renderStats();});
+$('#undoBtn').addEventListener('click',()=>{const ok=agent.undoFeedback(lastFbMem);lastFbMem=null;persist();renderStats();$('#runtimeStatus').textContent=ok?'آخرین بازخورد لغو شد':'بازخوردی برای لغو نیست';});
+$('#bulkBtn').addEventListener('click',()=>{const r=agent.bulkAdd($('#bulkText').value);$('#bulkText').value='';persist();renderStats();$('#runtimeStatus').textContent=`${r.facts} واقعیت و ${r.pairs} جفت آموزشی افزوده شد`;});
+renderStats();persist();
+
+/* ---- 07 · دانش کتابخانه‌ها (YNLC_RAG) ---- */
+if(window.YNLC_RAG&&window.YCCA_LIBS){
+  YNLC_RAG.add(YCCA_LIBS.records);
+  $('#libAsk').addEventListener('click',()=>{
+    const q=$('#libQuery').value.trim(),out=$('#libOut');if(!q)return;
+    const r=YNLC_RAG.ask(q,{withModel:false});out.classList.remove('empty');
+    out.innerHTML=(r.answer?`<div>${escapeHTML(r.answer)}</div>`:`<div class="abstain">دانش کافی پیدا نشد؛ حدس نمی‌زنم.</div>`)+
+      r.sources.map(s=>`<small class="muted" style="display:block">[${escapeHTML(s.lib||s.kind)}${s.verified?' ✓':' ?'}] امتیاز ${s.score}</small>`).join('');});
+  $('#libQuery').addEventListener('keydown',e=>{if(e.key==='Enter')$('#libAsk').click();});
+  $('#libToAgent').addEventListener('click',()=>{
+    const before=agent.knowledge.length;YCCA_LIBS.records.forEach(r=>agent.addKnowledge(r.text));
+    persist();renderStats();$('#runtimeStatus').textContent=`${agent.knowledge.length-before} رکورد کتابخانه به دانش عامل افزوده شد`;});
+}else{$('#libOut').textContent='بستهٔ کتابخانه‌ها بارگذاری نشد.';}
+initLLMPanel({getAgent:()=>agent,persist,renderStats});
+
+return {};
+})();
+})().catch(e=>{console.error(e);document.body.insertAdjacentHTML("afterbegin","<pre style=color:#f08d8d>خطای راه‌اندازی: "+String(e&&e.message||e).replace(/</g,"&lt;")+"</pre>");});
+</script>
+</body>
+</html>

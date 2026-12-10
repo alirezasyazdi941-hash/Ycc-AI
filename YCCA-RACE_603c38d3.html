@@ -1,0 +1,143 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>YCCA RACE — Recurrent Adaptive Compute Engine</title>
+<style>:root{color-scheme:dark;--bg:#101514;--p:#171f1d;--l:#2b3b36;--t:#e8f0ec;--m:#91a39b;--a:#62d6b1;--w:#e9bd75}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 system-ui,Tahoma,sans-serif;padding:14px}main{max-width:1000px;margin:auto}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;color:var(--a);margin:0 0 8px}.c{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:14px;margin:12px 0}button,select,input{font:inherit;background:#1c2825;color:var(--t);border:1px solid var(--l);border-radius:10px;padding:8px 12px;margin:3px;cursor:pointer}button:hover{border-color:var(--a)}input{width:90px;cursor:text}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--l);padding:5px;text-align:start}pre{white-space:pre-wrap;color:var(--m);font-size:12px;max-height:180px;overflow:auto;direction:ltr;text-align:left}canvas,svg{width:100%;max-width:100%}.n{color:var(--w);font-size:13px}.ok{color:var(--a)}.bad{color:#f08d8d}.sc{overflow-x:auto}</style></head><body><main>
+<h1>YCCA RACE <small style="color:var(--m)">v8 · Recurrent Adaptive Compute Engine</small></h1>
+<div class="n" id="honest"></div>
+<div class="c"><button id="lang"></button><button id="bReset"></button><span> seed <input id="seed" value="1" type="number"></span><span> steps <input id="steps" value="1500" type="number"></span>
+<div><button id="bA"></button><button id="bB0"></button><button id="bB1"></button><button id="bEv"></button><button id="bExp"></button><button id="bTest"></button></div>
+<div><button id="bSave"></button><button id="bLoad"></button><button id="bExpJ"></button><label class="n">⬆ JSON <input type="file" id="fImp" accept=".json" style="width:auto"></label></div><pre id="log"></pre></div>
+<div class="c"><h2 id="hArch"></h2><svg viewBox="0 0 560 130" style="direction:ltr"><g fill="none" stroke="#62d6b1" stroke-width="1.5"><rect x="10" y="45" width="90" height="40" rx="8"/><rect x="200" y="35" width="150" height="60" rx="10"/><rect x="450" y="45" width="100" height="40" rx="8"/><path d="M100 65H200M350 65H450M275 35c0-30 -60-30 -60 0"/></g><g fill="#e8f0ec" font-size="12" text-anchor="middle"><text x="55" y="69">x_t (bit,task)</text><text x="275" y="62">h ← tanh(Wx·x+Wh·h+b)</text><text x="275" y="80">shared θ, loops ×T</text><text x="500" y="69">softmax(Wo·h)</text><text x="215" y="12">loop until ‖Δh‖&lt;ε</text></g><text x="10" y="120" fill="#91a39b" font-size="11">extension slots: RACE.slots.encoder / .decoder (Transformer · Diffusion) — see docs</text></svg></div>
+<div class="c"><h2 id="hCh"></h2><canvas id="cv" height="150"></canvas></div>
+<div class="c sc"><h2 id="hRes"></h2><table id="tb"></table></div>
+<div class="c"><h2 id="hInf"></h2><input id="bits" value="1011" style="width:130px"><select id="tk"><option value="0">A: parity</option><option value="1">B: sum mod 3</option></select><button id="bInf"></button><div id="inf" class="n"></div></div>
+<div class="c"><h2 id="hDoc"></h2><div id="doc" class="n"></div></div></main>
+<script type="text/plain" id="core">
+const H=16,I=3,C=3,MH=24,MX=10,TL=[2,6],OL=[7,10];
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nrm(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(6.2831853*r())}
+const mat=(r,n,s)=>Float64Array.from({length:n},()=>nrm(r)*s),zer=n=>new Float64Array(n);
+function initRec(seed){const r=rng(seed);return{Wx:mat(r,H*I,.5),Wh:mat(r,H*H,1/Math.sqrt(H)),b:zer(H),Wo:mat(r,C*H,.3),bo:zer(C)}}
+function initMlp(seed){const r=rng(seed+777);return{W1:mat(r,MH*(MX+2),.4),b1:zer(MH),W2:mat(r,C*MH,.3),b2:zer(C)}}
+const clone=P=>{const o={};for(const k in P)o[k]=Float64Array.from(P[k]);return o};
+const cnt=P=>Object.values(P).reduce((a,v)=>a+v.length,0);
+function mk(r,task,lo,hi){const L=lo+Math.floor(r()*(hi-lo+1)),bits=[];let s=0;for(let i=0;i<L;i++){const b=r()<.5?0:1;bits.push(b);s+=b}return{bits,task,y:task?s%3:s%2}}
+function soft(z){const m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)}
+const xin=(ex,t)=>[t<ex.bits.length?ex.bits[t]:0,ex.task?0:1,ex.task?1:0];
+// ---- recurrent core: h_{t+1}=tanh(Wx x+Wh h+b), SAME Wx,Wh,b at every loop
+function fwd(P,ex,o){o=o||{};const ex_=o.extra||0,L=ex.bits.length,hs=[zer(H)],xs=[];let steps=0,conv=false;
+ for(let t=0;t<L+ex_;t++){const x=xin(ex,t),h=hs[t],n=new Float64Array(H);
+  for(let i=0;i<H;i++){let a=P.b[i];for(let j=0;j<I;j++)a+=P.Wx[i*I+j]*x[j];for(let j=0;j<H;j++)a+=P.Wh[i*H+j]*h[j];n[i]=Math.tanh(a)}
+  xs.push(x);hs.push(n);steps++;
+  if(o.eps&&t>=L){let d=0;for(let i=0;i<H;i++)d+=(n[i]-h[i])**2;if(Math.sqrt(d)<o.eps){conv=true;break}}}
+ const h=hs[hs.length-1],z=[];for(let c=0;c<C;c++){let a=P.bo[c];for(let j=0;j<H;j++)a+=P.Wo[c*H+j]*h[j];z.push(a)}
+ return{hs,xs,z,p:soft(z),steps,conv}}
+function bwd(P,G,ex,f){const p=f.p,y=ex.y,loss=-Math.log(p[y]+1e-12);let dh=zer(H);
+ for(let c=0;c<C;c++){const d=p[c]-(c==y?1:0);G.bo[c]+=d;for(let j=0;j<H;j++){G.Wo[c*H+j]+=d*f.hs[f.hs.length-1][j];dh[j]+=d*P.Wo[c*H+j]}}
+ for(let t=f.xs.length-1;t>=0;t--){const h=f.hs[t+1],hp=f.hs[t],x=f.xs[t],da=new Float64Array(H),nd=zer(H);
+  for(let i=0;i<H;i++){da[i]=dh[i]*(1-h[i]*h[i]);G.b[i]+=da[i];for(let j=0;j<I;j++)G.Wx[i*I+j]+=da[i]*x[j];for(let j=0;j<H;j++){G.Wh[i*H+j]+=da[i]*hp[j];nd[j]+=P.Wh[i*H+j]*da[i]}}
+  dh=nd}
+ return loss}
+// ---- non-recurrent baseline: padded bits -> 1 hidden layer
+const mx=ex=>{const v=new Array(MX+2).fill(0);ex.bits.forEach((b,i)=>v[i]=b);v[MX+ex.task]=1;return v};
+function mfwd(P,ex){const x=mx(ex),h=new Float64Array(MH);for(let i=0;i<MH;i++){let a=P.b1[i];for(let j=0;j<MX+2;j++)a+=P.W1[i*(MX+2)+j]*x[j];h[i]=Math.tanh(a)}
+ const z=[];for(let c=0;c<C;c++){let a=P.b2[c];for(let j=0;j<MH;j++)a+=P.W2[c*MH+j]*h[j];z.push(a)}return{x,h,z,p:soft(z),steps:1}}
+function mbwd(P,G,ex,f){const y=ex.y,dh=zer(MH);for(let c=0;c<C;c++){const d=f.p[c]-(c==y?1:0);G.b2[c]+=d;for(let j=0;j<MH;j++){G.W2[c*MH+j]+=d*f.h[j];dh[j]+=d*P.W2[c*MH+j]}}
+ for(let i=0;i<MH;i++){const da=dh[i]*(1-f.h[i]**2);G.b1[i]+=da;for(let j=0;j<MX+2;j++)G.W1[i*(MX+2)+j]+=da*f.x[j]}return-Math.log(f.p[y]+1e-12)}
+function adam(P,G,st,lr){st.t++;let n=0;for(const k in G)for(const g of G[k])n+=g*g;n=Math.sqrt(n);const sc=n>5?5/n:1;
+ for(const k in P){const p=P[k],g=G[k],m=st.m[k]||(st.m[k]=zer(p.length)),v=st.v[k]||(st.v[k]=zer(p.length));
+  for(let i=0;i<p.length;i++){const gi=g[i]*sc;m[i]=.9*m[i]+.1*gi;v[i]=.999*v[i]+.001*gi*gi;p[i]-=lr*(m[i]/(1-.9**st.t))/(Math.sqrt(v[i]/(1-.999**st.t))+1e-8)}}}
+const zg=P=>{const G={};for(const k in P)G[k]=zer(P[k].length);return G};
+// ---- training. model 'rec'|'mlp'; opts: task, steps, r (rng), buf (replay list), replay (0..1), onp
+function train(P,model,o){const st={t:0,m:{},v:{}},hist=[],BS=16,r=o.r;let acc=0,ls=0;
+ for(let s=1;s<=o.steps;s++){const G=zg(P);let L=0,ok=0;
+  for(let b=0;b<BS;b++){let ex;if(o.buf&&o.buf.length&&r()<o.replay)ex=o.buf[Math.floor(r()*o.buf.length)];else{ex=mk(r,o.task,TL[0],TL[1]);if(o.store&&o.store.length<400)o.store.push(ex);else if(o.store&&r()<.2)o.store[Math.floor(r()*400)]=ex}
+   const f=model=='rec'?fwd(P,ex,{extra:2}):mfwd(P,ex);L+=model=='rec'?bwd(P,G,ex,f):mbwd(P,G,ex,f);ok+=f.p.indexOf(Math.max(...f.p))==ex.y?1:0}
+  for(const k in G)for(let i=0;i<G[k].length;i++)G[k][i]/=BS;adam(P,G,st,o.lr||.01);ls+=L/BS;acc+=ok/BS;
+  if(s%25==0){hist.push({s,loss:ls/25,acc:acc/25});ls=acc=0;if(o.onp)o.onp(hist[hist.length-1])}}
+ return hist}
+const maxi=a=>a.indexOf(Math.max(...a));
+function evalSet(P,model,task,lo,hi,seed,n,opt){const r=rng(seed),o=Object.assign({extra:2,eps:.02},opt||{});let ok=0,ls=0,st=0,cf=0;
+ for(let i=0;i<n;i++){const ex=mk(r,task,lo,hi),f=model=='rec'?fwd(P,ex,o):mfwd(P,ex);ok+=maxi(f.p)==ex.y;ls-=Math.log(f.p[ex.y]+1e-12);st+=f.steps-(model=='rec'?ex.bits.length:0);cf+=Math.max(...f.p)}
+ return{acc:ok/n,loss:ls/n,extraSteps:st/n,conf:cf/n}}
+const evalAll=(P,model,seed)=>({A:evalSet(P,model,0,TL[0],TL[1],seed+1,300),Aood:evalSet(P,model,0,OL[0],OL[1],seed+2,300),B:evalSet(P,model,1,TL[0],TL[1],seed+3,300),Bood:evalSet(P,model,1,OL[0],OL[1],seed+4,300)});
+// hybrid inference: neural -> (low confidence) extra loops -> (still low) exact-match memory. source is always reported.
+function infer(P,ex,mem,tau){let f=fwd(P,ex,{extra:2,eps:.02});let src='neural';
+ if(Math.max(...f.p)<tau){const f2=fwd(P,ex,{extra:6,eps:.005});if(Math.max(...f2.p)>Math.max(...f.p)){f=f2;src='neural+extra-loops'}}
+ if(Math.max(...f.p)<tau){const k=ex.task+':'+ex.bits.join('');if(mem&&mem.has(k))return{y:mem.get(k),conf:1,src:'memory (exact lookup, not learning)',steps:f.steps}}
+ return{y:maxi(f.p),conf:Math.max(...f.p),entropy:-f.p.reduce((a,v)=>a+v*Math.log(v+1e-12),0),src,steps:f.steps}}
+function gradCheck(seed){const P=initRec(seed),r=rng(seed+5),ex=mk(r,0,4,4),G=zg(P);bwd(P,G,ex,fwd(P,ex,{extra:2}));let worst=0;
+ for(const k in P)for(let q=0;q<4;q++){const i=Math.floor(r()*P[k].length),e=1e-6,L=()=>{const f=fwd(P,ex,{extra:2});return-Math.log(f.p[ex.y])};const o=P[k][i];P[k][i]=o+e;const a=L();P[k][i]=o-e;const b=L();P[k][i]=o;
+  const num=(a-b)/(2*e),ana=G[k][i],rel=Math.abs(num-ana)/Math.max(1e-8,Math.abs(num)+Math.abs(ana));worst=Math.max(worst,Math.abs(num-ana))}return worst}
+const ms=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return{m,sd:Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)}};
+function experiment(cfg,post){const S=cfg.seeds||[1,2,3],R={rec:[],mlp:[],untrained:[],noPonder:[],fgNoReplay:[],fgReplay:[]};
+ S.forEach((sd,si)=>{post({type:'log',msg:`seed ${sd} (${si+1}/${S.length})`});
+  const U=initRec(sd);R.untrained.push(evalAll(U,'rec',900+sd));
+  const P=initRec(sd),buf=[];train(P,'rec',{task:0,steps:cfg.stepsA,r:rng(sd),store:buf});const e=evalAll(P,'rec',900+sd);R.rec.push(e);
+  R.noPonder.push(evalSet(P,'rec',0,TL[0],TL[1],901+sd,300,{extra:0,eps:0}));
+  const M=initMlp(sd);train(M,'mlp',{task:0,steps:cfg.stepsA,r:rng(sd)});R.mlp.push(evalAll(M,'mlp',900+sd));
+  for(const rp of[0,.5]){const Q=clone(P);train(Q,'rec',{task:1,steps:cfg.stepsB,r:rng(sd+50),buf,replay:rp});const e2=evalAll(Q,'rec',900+sd);(rp?R.fgReplay:R.fgNoReplay).push({Aafter:e2.A.acc,Abefore:e.A.acc,B:e2.B.acc})}});
+ const g=(arr,f)=>ms(arr.map(f));
+ return{seeds:S,params:{rec:cnt(initRec(1)),mlp:cnt(initMlp(1))},
+  rows:[['rec A in-dist (L2-6)',g(R.rec,x=>x.A.acc)],['rec A OOD length (L7-10)',g(R.rec,x=>x.Aood.acc)],['mlp A in-dist',g(R.mlp,x=>x.A.acc)],['mlp A OOD length',g(R.mlp,x=>x.Aood.acc)],
+   ['rec untrained (before) A',g(R.untrained,x=>x.A.acc)],['ablation: rec, 0 extra loops, A',g(R.noPonder,x=>x.acc)],
+   ['A before task B',g(R.fgNoReplay,x=>x.Abefore)],['A after B, no replay',g(R.fgNoReplay,x=>x.Aafter)],['A after B, replay 50%',g(R.fgReplay,x=>x.Aafter)],['B after B, no replay',g(R.fgNoReplay,x=>x.B)],['B after B, replay',g(R.fgReplay,x=>x.B)]],
+  chance:'parity chance≈0.5; mod-3 chance≈0.33'}}
+function unitTests(){const T=[],t=(n,f)=>{try{const v=f();T.push({n,ok:v===true||v&&v.ok,d:v&&v.d||''})}catch(e){T.push({n,ok:false,d:String(e)})}};
+ t('gradient check (BPTT vs finite diff) max abs err<1e-6',()=>{const w=gradCheck(3);return{ok:w<1e-6,d:w.toExponential(2)}});
+ t('determinism: same seed → identical params',()=>{const a=initRec(9),b=initRec(9);train(a,'rec',{task:0,steps:25,r:rng(1)});train(b,'rec',{task:0,steps:25,r:rng(1)});return a.Wh.every((v,i)=>v===b.Wh[i])});
+ t('different seed → different params',()=>initRec(1).Wh[0]!==initRec(2).Wh[0]);
+ t('hidden state bounded |h|≤1 and no NaN on long input',()=>{const P=initRec(2),f=fwd(P,mk(rng(1),0,200,200),{extra:5});return f.hs.every(h=>h.every(v=>isFinite(v)&&Math.abs(v)<=1))});
+ t('adaptive halting never exceeds max extra loops',()=>{const P=initRec(2),ex=mk(rng(4),0,5,5),f=fwd(P,ex,{extra:6,eps:.01});return f.steps<=11&&f.steps>=6});
+ t('softmax sums to 1',()=>Math.abs(fwd(initRec(1),mk(rng(1),0,3,3),{}).p.reduce((a,b)=>a+b)-1)<1e-12);
+ t('training lowers loss (integration)',()=>{const P=initRec(4),h=train(P,'rec',{task:0,steps:300,r:rng(4)});return{ok:h[h.length-1].loss<h[0].loss,d:h[0].loss.toFixed(3)+'→'+h[h.length-1].loss.toFixed(3)}});
+ t('JSON round-trip of weights is exact',()=>{const P=initRec(5),j=JSON.stringify(P,(k,v)=>v instanceof Float64Array?Array.from(v):v),Q=JSON.parse(j);return P.Wh.every((v,i)=>v===Q.Wh[i])});
+ t('MLP baseline gradient sane (loss decreases)',()=>{const P=initMlp(1),h=train(P,'mlp',{task:0,steps:200,r:rng(2)});return h[h.length-1].loss<h[0].loss});
+ t('memory fallback labelled as non-neural',()=>{const ex={bits:[1,0],task:0,y:1},m=new Map([['0:10',1]]);const r=infer(initRec(1),ex,m,1.01);return r.src.startsWith('memory')});
+ return T}
+function handle(cmd,a,post){
+ if(cmd=='train'){const S=self.__S=self.__S||{P:initRec(a.seed||1),buf:[],hist:[]};const h=train(S.P,'rec',{task:a.task,steps:a.steps,r:rng((a.seed||1)*131+S.hist.length),store:a.task==0?S.buf:null,buf:a.replay?S.buf:null,replay:a.replay||0,onp:p=>post({type:'prog',p})});S.hist=S.hist.concat(h);post({type:'done',cmd,hist:h,params:S.P})}
+ else if(cmd=='eval'){const S=self.__S;post({type:'done',cmd,e:evalAll(S.P,'rec',5000)})}
+ else if(cmd=='set'){self.__S={P:Object.fromEntries(Object.entries(a.params).map(([k,v])=>[k,Float64Array.from(v)])),buf:[],hist:a.hist||[]};post({type:'done',cmd})}
+ else if(cmd=='reset'){self.__S={P:initRec(a.seed||1),buf:[],hist:[]};post({type:'done',cmd,params:self.__S.P})}
+ else if(cmd=='infer'){const S=self.__S;const mem=new Map(S.buf.map(e=>[e.task+':'+e.bits.join(''),e.y]));post({type:'done',cmd,r:infer(S.P,a.ex,mem,a.tau)})}
+ else if(cmd=='experiment')post({type:'done',cmd,res:experiment(a,post)});
+ else if(cmd=='tests')post({type:'done',cmd,res:unitTests()})}
+</script>
+<script>
+const SRC=document.getElementById('core').textContent,$=id=>document.getElementById(id);
+const TX={fa:{honest:'⚠ این یک هستهٔ بازگشتی کوچک (۳۷۱ پارامتر) با وزن‌های مشترک است، الهام‌گرفته از ایدهٔ Basil؛ بازتولید Basil-1B یا هوش پیش‌آموزش‌دیده نیست. وظایف مصنوعی‌اند (پاریتی / جمع به‌پیمانهٔ ۳). همهٔ اعداد از اجرای واقعی همین صفحه می‌آیند.',lang:'English',reset:'وزن‌ها: بازنشانی',A:'آموزش وظیفهٔ A',B0:'آموزش B (بدون replay)',B1:'آموزش B (با replay)',ev:'ارزیابی',exp:'آزمایش کامل (۳ seed، پایه، ablation، فراموشی)',test:'اجرای تست‌ها',save:'ذخیره IndexedDB',load:'بارگذاری IndexedDB',expj:'خروجی JSON',arch:'معماری',ch:'loss / دقت آموزش',res:'نتایج',inf:'استنتاج (کنترل استراتژی)',bi:'استنتاج',doc:'مستندات'},
+en:{honest:'⚠ A tiny (371-parameter) shared-weight recurrent core inspired by the Basil idea. It does NOT reproduce Basil-1B or any pretrained intelligence. Tasks are synthetic (parity / sum mod 3). Every number comes from real runs on this page.',lang:'فارسی',reset:'Weights: reset',A:'Train task A',B0:'Train B (no replay)',B1:'Train B (replay)',ev:'Evaluate',exp:'Full experiment (3 seeds, baseline, ablation, forgetting)',test:'Run tests',save:'Save IndexedDB',load:'Load IndexedDB',expj:'Export JSON',arch:'Architecture',ch:'Training loss / accuracy',res:'Results',inf:'Inference (strategy selection)',bi:'Infer',doc:'Documentation'}};
+let lang='fa',W,hist=[],params=null,busy=false;
+const DOC={fa:`<b>یادگیری عصبی</b>: گرادیان واقعی BPTT + Adam روی θ={Wx,Wh,b,Wo,bo}؛ همان Wx,Wh,b در هر حلقه به‌کار می‌رود (اشتراک پارامتر ≠ یادگیری؛ یادگیری همان به‌روزرسانی گرادیانی است). <b>حلقهٔ تطبیقی</b>: بعد از خواندن توکن‌ها، تا ۲ حلقهٔ اضافی در آموزش؛ در استنتاج توقف با ‖Δh‖&lt;ε (قاعدهٔ همگرایی ثابت، نه توقف آموخته‌شده). <b>غیرعصبی</b>: حافظهٔ تطبیق دقیق فقط وقتی اطمینان کم باشد و همیشه برچسب «memory» می‌خورد. <b>محدودیت‌ها</b>: وظایف ساده‌اند؛ آموزش با داده‌ٔ بی‌نهایت تولیدی است پس بیش‌برازش کلاسیک ندارد؛ اطمینان softmax کالیبره‌شده نیست؛ بدون TF.js (هستهٔ شفاف ~۴۰۰ پارامتر کافی است)؛ اسلات Transformer/Diffusion فقط رابط ثبت است نه پیاده‌سازی؛ در حالت ablation «بدون حلقهٔ اضافی» مدل با ۲ حلقه آموزش دیده پس افت انتظار می‌رود.`,en:`<b>Neural learning</b>: real BPTT gradients + Adam on θ={Wx,Wh,b,Wo,bo}; the same Wx,Wh,b are reused every loop (parameter sharing ≠ learning; learning is the gradient update). <b>Adaptive depth</b>: after the tokens, 2 extra loops in training; at inference it halts when ‖Δh‖&lt;ε (fixed convergence rule, not a learned halting policy). <b>Non-neural</b>: exact-match memory is used only at low confidence and is always labelled "memory". <b>Limits</b>: simple tasks; training data is generated on the fly so classical overfitting cannot occur; softmax confidence is not calibrated; no TF.js (a transparent ~400-param core needs none); Transformer/Diffusion slots are a registry interface, not implementations; in the "0 extra loops" ablation the model was trained with 2 loops, so a drop is expected.`};
+function T(){const t=TX[lang];document.documentElement.lang=lang;document.documentElement.dir=lang=='fa'?'rtl':'ltr';$('honest').textContent=t.honest;$('lang').textContent=t.lang;$('bReset').textContent=t.reset;$('bA').textContent=t.A;$('bB0').textContent=t.B0;$('bB1').textContent=t.B1;$('bEv').textContent=t.ev;$('bExp').textContent=t.exp;$('bTest').textContent=t.test;$('bSave').textContent=t.save;$('bLoad').textContent=t.load;$('bExpJ').textContent=t.expj;$('hArch').textContent=t.arch;$('hCh').textContent=t.ch;$('hRes').textContent=t.res;$('hInf').textContent=t.inf;$('bInf').textContent=t.bi;$('hDoc').textContent=t.doc;$('doc').innerHTML=DOC[lang]}
+const log=s=>{$('log').textContent=s+'\n'+$('log').textContent};
+// Web Worker with CPU/main-thread fallback
+let fb=false;const pend=[];
+function mkWorker(){try{const u=URL.createObjectURL(new Blob([SRC+';onmessage=e=>handle(e.data.cmd,e.data.a,m=>postMessage(m))'],{type:'text/javascript'}));W=new Worker(u);W.onerror=()=>{fb=true;log('Worker failed → main-thread fallback')}}catch(e){fb=true;log('No Worker → main-thread fallback')}}
+let FB;function call(cmd,a,onm){return new Promise(res=>{const cb=m=>{if(m.type=='done')res(m);else if(m.type=='log')log(m.msg);else onm&&onm(m)};
+ if(!fb){W.onmessage=e=>cb(e.data);W.postMessage({cmd,a})}else{if(!FB){FB=new Function('self',SRC+';return{handle}')({});}setTimeout(()=>FB.handle(cmd,a,cb),10)}})}
+function chart(){const c=$('cv'),x=c.getContext('2d');c.width=c.clientWidth||600;x.clearRect(0,0,c.width,150);if(!hist.length)return;const mxl=Math.max(...hist.map(h=>h.loss),.7);
+ [['loss','#e9bd75',v=>v/mxl],['acc','#62d6b1',v=>v]].forEach(([k,col,f])=>{x.beginPath();x.strokeStyle=col;hist.forEach((h,i)=>{const px=i/Math.max(1,hist.length-1)*(c.width-10)+5,py=145-f(h[k])*135;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});x.fillStyle='#91a39b';x.fillText('loss (amber) · acc (green) · '+hist.length*25+' steps',8,12)}
+const pc=v=>(v*100).toFixed(1)+'%';
+function table(rows){$('tb').innerHTML=rows.map((r,i)=>i?`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]||''}</td></tr>`:`<tr><th>${r[0]}</th><th>${r[1]}</th><th>${r[2]||''}</th></tr>`).join('')}
+async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){log('ERROR '+e)}busy=false}
+const seed=()=>+$('seed').value||1,steps=()=>+$('steps').value||500;
+async function trainJob(task,replay){const m=await call('train',{seed:seed(),task,steps:steps(),replay},p=>{if(p.p){hist.push(p.p.s?p.p:p.p);chart()}});params=m.params;log(`trained task ${task?'B':'A'} ${steps()} steps, replay=${replay}`)}
+async function evalJob(){const m=await call('eval',{}),e=m.e,rows=[['split','accuracy','loss · mean extra loops · mean conf']];for(const[k,n]of[['A','A in-dist L2–6'],['Aood','A longer L7–10'],['B','B in-dist'],['Bood','B longer']])rows.push([n,pc(e[k].acc),`${e[k].loss.toFixed(3)} · ${e[k].extraSteps.toFixed(2)} · ${e[k].conf.toFixed(2)}`]);table(rows)}
+async function expJob(){log('experiment running (worker)…');const m=await call('experiment',{seeds:[1,2,3],stepsA:2500,stepsB:1200}),r=m.res;table([['measure (mean ± sd over 3 seeds)','accuracy',`rec ${r.params.rec} params · mlp ${r.params.mlp} params · ${r.chance}`],...r.rows.map(x=>[x[0],pc(x[1].m)+' ± '+(x[1].sd*100).toFixed(1)])]);log('experiment done');window.LAST=r}
+const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('ycca-race',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const snap=()=>({schema:'ycca-race/1',H:16,params:Object.fromEntries(Object.entries(params||{}).map(([k,v])=>[k,Array.from(v)])),hist});
+async function setP(o){const m=await call('set',{params:o.params,hist:o.hist});params=o.params;hist=o.hist||[];chart()}
+$('lang').onclick=()=>{lang=lang=='fa'?'en':'fa';T()};
+$('bReset').onclick=()=>run(async()=>{hist=[];const m=await call('reset',{seed:seed()});params=m.params;chart();log('reset seed '+seed())});
+$('bA').onclick=()=>run(()=>trainJob(0,0));$('bB0').onclick=()=>run(()=>trainJob(1,0));$('bB1').onclick=()=>run(()=>trainJob(1,.5));
+$('bEv').onclick=()=>run(evalJob);$('bExp').onclick=()=>run(expJob);
+$('bTest').onclick=()=>run(async()=>{const m=await call('tests',{});table([['test','result','detail'],...m.res.map(x=>[x.n,x.ok?'<span class=ok>PASS</span>':'<span class=bad>FAIL</span>',x.d])])});
+$('bSave').onclick=()=>run(async()=>{const d=await db();d.transaction('k','readwrite').objectStore('k').put(snap(),'ckpt').transaction.oncomplete=()=>log('saved to IndexedDB')});
+$('bLoad').onclick=()=>run(async()=>{const d=await db(),q=d.transaction('k').objectStore('k').get('ckpt');await new Promise(r=>q.onsuccess=r);if(!q.result)return log('no checkpoint');await setP(q.result);log('loaded checkpoint')});
+$('bExpJ').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...snap(),lastExperiment:window.LAST||null})],{type:'application/json'}));a.download='ycca-race-checkpoint.json';a.click()};
+$('fImp').onchange=e=>run(async()=>{const o=JSON.parse(await e.target.files[0].text());if(o.schema!='ycca-race/1'||!o.params||o.params.Wh.length!=256)throw new Error('bad schema');await setP({params:o.params,hist:o.hist||[]});log('imported')});
+$('bInf').onclick=()=>run(async()=>{const bits=[...$('bits').value].filter(c=>c=='0'||c=='1').map(Number);if(!bits.length)return;const m=await call('infer',{ex:{bits,task:+$('tk').value,y:0},tau:.9}),r=m.r;$('inf').textContent=`ŷ=${r.y} · conf=${r.conf.toFixed(3)}${r.entropy!=null?' · entropy='+r.entropy.toFixed(3):''} · loops=${r.steps} · source: ${r.src}`});
+// extension slots for future Transformer/Diffusion modules (interface only)
+window.RACE={slots:{encoder:null,decoder:null},register(n,m){if(!('forward'in m))throw Error('module needs forward()');this.slots[n]=m}};
+T();mkWorker();call('reset',{seed:1}).then(m=>{params=m.params});
+</script></body></html>

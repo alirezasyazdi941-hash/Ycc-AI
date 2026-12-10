@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --font-sans: 'Outfit', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: #080b10;
+    color: #e6edf5;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+
+  [dir='rtl'] {
+    font-family: 'Vazirmatn', 'Outfit', system-ui, sans-serif;
+  }
+
+  .font-mono,
+  code,
+  pre,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Crisp dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(12, 17, 24, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Surface helpers without backdrop-filter over WebGL canvas */
+.surface-panel {
+  background: rgba(12, 17, 25, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.surface-elevated {
+  background: rgba(17, 24, 36, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.surface-inset {
+  background: rgba(7, 10, 16, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.chrome-accent-line {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.65), rgba(167, 139, 250, 0.65), rgba(45, 212, 191, 0.65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

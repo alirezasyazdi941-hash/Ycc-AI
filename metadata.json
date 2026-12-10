@@ -1,0 +1,6 @@
+{
+  "name": "Nononick YCCA AI",
+  "description": "Independent cognitive web intelligence for Nononick powered by the 8-module YCCA architecture, browser-local WebGPU/WASM open-weight models, and optional self-hosted inference.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

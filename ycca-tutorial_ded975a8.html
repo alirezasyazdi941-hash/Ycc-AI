@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آموزش YNLC + بستهٔ کتابخانه‌ها</title>
+<style>
+:root{--bg:#fff;--fg:#1b2230;--card:#f1f4f9;--ac:#0b6e84}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0c10;--fg:#d7dde6;--card:#161b24;--ac:#6ee7ff}}
+body{background:var(--bg);color:var(--fg);font:15px/1.9 system-ui,Tahoma,sans-serif;max-width:820px;margin:auto;padding:16px}
+h1,h2{color:var(--ac)} .c{background:var(--card);border-radius:10px;padding:12px;margin:12px 0}
+pre{direction:ltr;text-align:left;overflow:auto;background:#070a0e;color:#d7dde6;padding:10px;border-radius:8px;font-size:12.5px}
+input{width:100%;padding:8px;font:inherit;border-radius:6px;border:1px solid #8884;background:var(--bg);color:var(--fg)}
+</style></head><body>
+<h1>آموزش: یاد دادن کتابخانه‌ها به YNLC</h1>
+<div class="c"><b>واقعیت مهم:</b> مدل YNLC با ابعاد پیش‌فرض (۳۲ بعد، ۲ لایه، ctx=۱۶ کاراکتر) فقط یک نمونهٔ آموزشی است و با چند فایل HTML کدنویسی «یاد نمی‌گیرد». راه درست، <b>بازیابی دانش</b> است: دانش کتابخانه‌ها به‌صورت رکورد <code>fact + verified</code> در context می‌آید و لایهٔ تأیید YCCA خروجی را وارسی می‌کند. آموزش مدل روی همین متن‌ها هم ممکن است، ولی فقط عبارت‌ها را حفظ می‌کند.</div>
+
+<h2>۱. راه‌اندازی</h2>
+<pre>&lt;script src="ycca-libs-pack.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+// الف) بازیابی (توصیه‌شده)
+const ctx = YCCA_LIBS.search("نمودار میله‌ای", 4);
+const {text} = YNLC.adapter.generateCandidate("چطور نمودار بکشم؟", ctx, {maxTokens:40});
+
+// ب) آموزش روی متن‌ها
+YNLC.loadCorpus(YCCA_LIBS.trainTexts());
+YNLC.configure({dModel:64,nLayers:3,nHeads:4,ctx:64});
+YNLC.buildModel();
+await YNLC.train({steps:3000,batchSize:8,lr:3e-3,onStep:s=>console.log(s.loss)});
+&lt;/script&gt;</pre>
+<div class="c">فایل ynlc را در iframe باز کنید یا بلوک script آن را در صفحهٔ خودتان کپی کنید (طبق توضیح داخل خود فایل). بعد از آموزش، <code>exportJSON()</code> را ذخیره کنید.</div>
+
+<h2>۲. امتحان زندهٔ جست‌وجو</h2>
+<input id="q" placeholder="مثلاً: نقشه، تاریخ، اکسل، chart">
+<div id="o" class="c">…</div>
+
+<h2>۳. اصول کدنویسی با کتابخانه</h2>
+<div class="c">• نسخه را pin کنید و در مخزن GitHub نسخهٔ محلی بگذارید (CDN ممکن است در دسترس نباشد).<br>
+• برای هر کتابخانه ابتدا یک مثال حداقلی بنویسید، بعد گسترش دهید.<br>
+• خروجی مدل را همیشه بخوانید و در یک فایل آزمایشی اجرا کنید.<br>
+• بعد از هر اجرا با <code>recordOutcome</code> نتیجه (قبول/رد) را ثبت کنید.</div>
+<script src="ycca-libs-pack.js"></script>
+<script>
+const q=document.getElementById('q'),o=document.getElementById('o');
+function go(){const r=YCCA_LIBS.search(q.value||'نمودار',5);
+ o.textContent='';r.forEach(x=>{const d=document.createElement('div');d.textContent='['+x.lib+'] '+x.text;o.appendChild(d)});
+ if(!r.length)o.textContent='نتیجه‌ای نبود';}
+q.oninput=go;go();
+</script></body></html>
